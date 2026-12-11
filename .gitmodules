@@ -4,3 +4,6 @@
 [submodule "wPEPS"]
 	path = wPEPS
 	url = https://github.com/Aymeric-info/wPEPS.git
+[submodule "wMixedBasisMPS"]
+	path = wMixedBasisMPS
+	url = https://github.com/Aymeric-info/wMixedBasisMPS.git
