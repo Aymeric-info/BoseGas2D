@@ -1,0 +1,3 @@
+[submodule "wMPS"]
+	path = wMPS
+	url = https://github.com/mollykaplan/wMPS.git

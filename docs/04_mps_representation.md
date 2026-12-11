@@ -1,0 +1,50 @@
+# How the state is represented
+
+## Chain layout
+- One MPS site per mode (n, k). The unit cell is one slice of W = 2M+1 sites (all k at the same position n).
+- Order inside a slice: (0, +1, −1, +2, −2, …), i.e. slot(0) = 0, slot(k > 0) = 2k−1, slot(k < 0) = 2|k|, and chain position p = W·n + slot(k).
+- Why this order: depletion creates (k, −k) pairs, which stay adjacent. At Gaussian level only splitting a pair costs entropy (≤ 0.1). Growing M then just appends two sites at the end of each slice, which is an exact embedding.
+- x-hopping links sites W apart (same k). Merging k and −k into one site is not worth it (d²).
+
+## Symmetry (default)
+- **Impose K_y only**, with U(1) particle number broken. Use `U1Irrep` for K_y: site k carries charge m·k for occupation m. Site k = 0 is neutral, which is compatible with ⟨a_{n,0}⟩ ≠ 0 and puts no filling constraint on the cell.
+  - Physical spaces: `Vect[U1Irrep](m*k => 1 for m in 0:d_k-1)` for k ≠ 0, `Vect[U1Irrep](0 => d_0)` for k = 0, so the cell has heterogeneous physical spaces.
+- Why break U(1): the Luttinger parameter of the quasi-1D phase mode is K = πL_y√(n/c) = (π/√2)(L_y/ξ)/c ≫ 1 (K = 35 at c = 0.5, L_y = 8ξ). A finite-χ MPS then breaks U(1), with an order parameter that only drifts as ξ_χ^{−1/4K}. An N-conserving MPS pays the tower-of-states entropy ~½ ln K and needs an integer charge per cell. Literature on 1D Bose–Hubbard superfluids reports ~10× better energies at fixed χ without U(1).
+- Keep an (N, K_y) variant (product of two U(1)) for tests: M = 0 checks and the two-particle test E6. Do not hard-wire U(1) breaking, since some later targets need N conservation.
+- **Real tensors (Float64).** H is real. Real tensors fix the condensate phase and remove a flat direction of the optimisation. wMPS defaults to ComplexF64, and its refinement circuit builds ComplexF64 tensors, so convert.
+
+## Virtual spaces and initial state
+- VUMPS does not create sectors. Start from a wide charge range (e.g. −2M..2M) and grow it with expansion (see `08`). Check that no tensor is identically zero because of incompatible sectors.
+- A sensible prior for sector weights is the Gaussian P(K_A) (`07`): K_A = 0 holds > 90 % of the weight up to L_y = 16ξ, symmetric in ±K_A.
+- Never start from the exact vacuum: H conserves N, so the vacuum is a stationary point. Start from a random state or a product of coherent states.
+
+## Local dimensions
+- The k = 0 site holds about n L_y Δx bosons: 0.2 to 3 in the target regime. Sites k ≠ 0 are nearly empty (occupation ≤ 0.09).
+- Reference choice: d_0 = 8, d_{k≠0} = 4, to be confirmed by ablation A6.
+
+## Shifted Fock basis for k = 0 (optional, step E8)
+Useful when n L_y Δx ≳ 5 (weak coupling, c ≲ 0.5). In the target regime it brings little, and α → 0 recovers the 1D method continuously.
+- a_{n,0} = α + b_{n,0}, with the same α on every slice. The MPS then only carries the fluctuations.
+- **Must:** build local operators as (a_t† + ᾱ)^p (a_t + α)^q with creators on the left, a_t being the truncated matrix. This is exact on the truncated space and keeps the method variational. Known trap: building n(n−1) from the truncated number matrix underestimates the repulsion and gives an energy below the converged value. An anomalously low energy is an alarm.
+- The MPO rank is unchanged (on-site unitary conjugation), but the MPO no longer conserves N; ΔN is then only a construction label.
+- (χ, d) = (1, 1) at α² = µL_yΔx/2c is exactly Gross–Pitaevskii: E/A = −µ²/4c.
+- Do not freeze α at its GP value, which is off by a factor ~2.4 in n. Recentre self-consistently, α ← α + ⟨b_{n,0}⟩ (Anderson/DIIS acceleration is standard practice in shifted-basis VMPS). Under x-refinement, α → α/√2 exactly.
+- A possible next step is to rotate to the eigenbasis of the single-site density matrix (d_0 from 9–19 down to 6–9). This is an estimate.
+
+## Entanglement budget (Gaussian estimate, never checked by an MPS)
+S ≈ 0.05 L_y/ξ + (1/6) ln(ξ_χ/L_y) across a cut between slices, independent of c at this order. The first term comes from the gapped k ≠ 0 modes, the second from the gapless phase mode (c_CFT = 1). This gives χ ∝ e^{0.22 L_y/ξ}. Feasible: L_y ≈ 10ξ with χ ≤ 1000 without symmetry; 16ξ comfortably and 22ξ at the edge with K_y blocks, whose largest block is 10–20× smaller than χ.
+
+Cost of one effective-Hamiltonian application ~ Σ_sites χ³ D_MPO d, without blocks:
+
+| (M, χ) | (1, 100) | (2, 200) | (3, 400) | (4, 800) |
+|---|---|---|---|---|
+| operations per application | 4e9 | 8e10 | 1.2e12 | 1.6e13 |
+| environment memory | 0.07 GiB | 0.8 GiB | 6.6 GiB | 44 GiB |
+
+K_y blocks divide time by n_eff² and memory by n_eff, with n_eff between 3 and 2M+1 (to be measured). A VUMPS iteration needs a few tens of applications.
+
+## Moving between truncations
+- **grow_M:** add sites k = ±(M+1) in the vacuum at the end of each slice. This is an exact embedding; recalibrate c, then reoptimise.
+- **refine_x:** do it at M = 0 or 1 with the 1D circuit `MPSrefine` (D6 only), at (µ, c/L_y). At M ≥ 1 the gates link sites 2M+1 apart, so either act channel by channel or use a SWAP network (~2.5 W(W−1) transpositions per slice). Hence prefer refining x first at small M, then growing M.
+- The second gate layer can put up to 4 bosons in one mode: enlarge d temporarily.
+- In 1D, refinement only pays at r ≳ 4; below that, direct optimisation is faster.
