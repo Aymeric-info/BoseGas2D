@@ -9,6 +9,7 @@ References used by the design notes and the code. PDFs and LaTeX sources live ou
 | Motruk2016 | J. Motruk, M. P. Zaletel, R. S. K. Mong, F. Pollmann, *DMRG on a cylinder in mixed real and momentum space*, arXiv:1512.03318, PRB 93, 155139 (2016) | mixed basis (real space in x, momentum in y), K_y symmetry, complementary operators, performance comparison C9 | `00`, `05`, `06` |
 | MoraCastin2009 | C. Mora, Y. Castin, *Ground state energy of the two-dimensional weakly interacting Bose gas: first correction beyond Bogoliubov theory*, arXiv:0901.2943, PRL 102, 180404 (2009) | 2D equation of state at T = 0, constant K2 (comparison C6) | `03`, `06`, `07` |
 | Pilati2005 | S. Pilati, J. Boronat, J. Casulleras, S. Giorgini, *Quantum Monte Carlo simulation of a two-dimensional Bose gas*, arXiv:cond-mat/0411049 | diffusion Monte Carlo E/N (comparison C7) | `06`, `07` |
+| Karanikolaou2021 | T. D. Karanikolaou, P. Emonts, A. Tilloy, *Gaussian continuous tensor network states for simple bosonic field theories*, arXiv:2006.13143, PRR 3, 023059 (2021) | the quadratic model H = ∫∇ψ†∇ψ + µψ†ψ + λ(ψψ + ψ†ψ†) in d = 1, 2: exact energy density and two-point function, logarithmic divergence −λ² ln Λ²/(4π) in d = 2 (their Sec. 2) | `06`, `07`, `wMixedBasisMPS/src/toy.jl` |
 
 <details><summary>BibTeX</summary>
 
@@ -46,6 +47,16 @@ References used by the design notes and the code. PDFs and LaTeX sources live ou
   year = {2004},
   eprint = {cond-mat/0411049},
   archivePrefix = {arXiv},
+}
+
+@article{Karanikolaou2021,
+  title = {Gaussian continuous tensor network states for simple bosonic field theories},
+  author = {Teresa D. Karanikolaou and Patrick Emonts and Antoine Tilloy},
+  year = {2021},
+  eprint = {2006.13143},
+  archivePrefix = {arXiv},
+  doi = {10.1103/PhysRevResearch.3.023059},
+  journal = {Phys. Rev. Research 3, 023059 (2021)},
 }
 ```
 </details>

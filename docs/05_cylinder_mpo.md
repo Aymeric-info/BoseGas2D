@@ -34,7 +34,7 @@ For M = 1 the exact ranks at the three bonds of the cell are [140, 155, 157]. D8
 
 ## Must
 - **Grade by slices, not by sites.** Site grading splits the sum over k and makes D_MPO ∝ M².
-- **Upper triangular site by site and nilpotent over the cell**, as `JordanMPOTensor` / MPSKit environments require. Compatibility of slice grading with MPSKit is *read only*, never executed. De-risk it first on a toy: M = 0 written artificially with a 3-site cell.
+- **Upper triangular site by site and nilpotent over the cell**, as `JordanMPOTensor` / MPSKit environments require. Executed on the toy model of step T (`jordan_mpo`: tripled M = 0 cell, and M = 1, 2 with carry levels that pass with the identity over the sites of the other modes); for the slice-graded quartic automaton itself it is still *read only*. See `08` for what MPSKit requires of the matrices.
 - **Certify:** residual ≤ 1e-12 on all monomials (46 444 for M = 4). For M ≥ 2 a term-by-term MPO is too large to serve as a reference, so the residual is the certificate. Report energies with the certified MPO.
 - **Conditioning:** with normalised columns, keep the smallest kept singular value ≥ 1e-4. The existing check warns if a discarded direction exceeds 1e-14. In the ΔN = ±1 sector the 8th singular value sits at 9e-11 of the first, so the rank tolerance must stay below that.
 - Keep W sparse: 1e3 to 4e3 nonzeros per site.

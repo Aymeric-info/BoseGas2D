@@ -17,11 +17,14 @@
 - MPSKit version: the notes read v0.14.1, while wMPS pins 0.13 (`dense-blas`).
 
 ## Never executed or conjectural
-- No 2D MPS has been run. All entanglement and χ estimates are Gaussian.
-- Compatibility of the slice-graded automaton with MPSKit's triangular `JordanMPOTensor` structure: read only.
+- No MPS of the interacting 2D gas has been run. The only 2D MPS runs are those of the quadratic toy model (step T, gapped): they confirm the Gaussian entropies of the gapped modes at L_y = 4, M ≤ 2, nothing about the gapless phase mode. All other entanglement and χ estimates are Gaussian.
+- Compatibility of the slice-graded automaton with MPSKit's triangular `JordanMPOTensor` structure: executed for the quadratic toy model (multi-site cell, pass-through identities, K_y charges), read only for the quartic automaton.
 - The Δx³ error of R1′: verified by ED at N = 2, 3 only; the thermodynamic limit is a conjecture.
 - c_1D = 2π/(L_y ln(L_y/2πa)): derived two ways and verified to 1e-4, but not found in the literature.
 - The gain of κ² = µ matching beyond Bogoliubov is an estimate (factor ~5–10, not the 40–80 seen at Gaussian level).
+
+## To report upstream
+- `InfiniteMPOHamiltonian(Ws::Vector{<:Matrix})` in the `dense-blas` fork fails for multi-site cells (`08`, "Executed on the toy model"). We work around it in `wMixedBasisMPS.jordan_mpo`; the fix in the fork is one line (skip a number entry while both of its levels are unknown).
 
 ## Missing material
 The prototypes cited by the notes (`twobody.py`, `automaton.py`, `mpo_rank.py`, `scripts_etude_2/`) are not available. Python oracles from the later wPEPS study (`wavelets.py`, `twobody_2d.py`, `coeffs_D6.npz`) may be supplied; otherwise the values in `07` suffice.

@@ -30,6 +30,6 @@ Ground state (T = 0) of the 2D Bose gas with contact repulsion on an infinite cy
 - Log every run with all its parameters: µ, a, L_y, M, r, wavelet, calibration recipe, resulting c, d_k, χ, α, Galerkin error, entropies, wall time.
 
 ## Status of the claims in these notes
-No 2D MPS has ever been run. Many-body 2D numbers are Gaussian (Bogoliubov) estimates or two-body predictions. Labels used: **verified** (two independent codes or exact result), **derived** (analytic, checked at low order), **estimate**, **conjecture**, **read only** (from source code, never executed).
+No MPS of the interacting 2D gas has been run yet. A first version of the code exists and is validated on a quadratic toy model that is exactly solvable at every truncation (step T of `06`, values in `07`). Many-body 2D numbers are Gaussian (Bogoliubov) estimates or two-body predictions. Labels used: **verified** (two independent codes or exact result), **derived** (analytic, checked at low order), **estimate**, **conjecture**, **read only** (from source code, never executed).
 
 Source notes (French PDFs, outside this repo): 3 Dec 2026 "diagnostic et solutions", 5 Dec "compléments théoriques" and "cibles physiques", 8 Dec "Du cylindre au code" (the reference for these files).

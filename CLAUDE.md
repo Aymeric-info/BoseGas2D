@@ -3,7 +3,8 @@
 Ground state (T = 0) of the 2D Bose gas with contact repulsion on an infinite cylinder R × [0, L_y]:
 Daubechies scaling functions in x (wavelet MPS, Kaplan & Tilloy arXiv:2606.23823), plane waves in y
 (mixed basis, Motruk et al. arXiv:1512.03318). Julia + MPSKit. Supervisor: A. Tilloy.
-Status: design phase. No 2D MPS has been run yet; the roadmap is E0–E10 in `docs/06`.
+Status: first code. `wMixedBasisMPS` runs a quadratic toy model that is exactly solvable (step T of
+`docs/06`); the interacting gas is not implemented yet. The roadmap is E0–E10 in `docs/06`.
 
 ## Where things are
 | path | what | may I edit? |
@@ -12,7 +13,7 @@ Status: design phase. No 2D MPS has been run yet; the roadmap is E0–E10 in `do
 | `wMixedBasisMPS/` | submodule, our 2D mixed-basis MPS package (to build, reusing wMPS) | yes: main work goes here |
 | `wPEPS/` | submodule, separate PEPS exploration (not part of the MPS roadmap) | yes, if asked |
 | `wMPS/` | submodule, upstream 1D wavelet MPS package (mollykaplan/wMPS) | **no**: read and reuse only |
-| `notebooks/` | cross-algorithm comparisons only | yes |
+| `notebooks/` | every study and figure (never inside the algorithm repos); `<study>/` holds its run script | yes |
 | `runs/ledger.jsonl` | one line per numerical run (`/log-run`) | append only |
 | `../knowledge/` | outside the repo, not versioned: papers, courses, French source notes (`Passage_2D_*.pdf`, the origin of `docs/`) | add downloads |
 
@@ -39,6 +40,8 @@ Status: design phase. No 2D MPS has been run yet; the roadmap is E0–E10 in `do
 julia --project=wMPS -e 'using Pkg; Pkg.instantiate()'
 # Targeted tests (shares runtests.jl helpers, no fresh env): ≈100 s for test_minimal, mostly compilation
 julia --project=wMPS --startup-file=no .claude/skills/test-loop/scripts/jltest.jl wMPS minimal u1
+# Same for our package: ≈8 min for everything, almost all of it compilation
+julia --project=wMixedBasisMPS --startup-file=no .claude/skills/test-loop/scripts/jltest.jl wMixedBasisMPS
 # Full suite (authoritative; WMPS_SLOW_TESTS=true adds LL_D8)
 julia --project=wMPS -e 'using Pkg; Pkg.test()'
 # Where is a symbol defined / used

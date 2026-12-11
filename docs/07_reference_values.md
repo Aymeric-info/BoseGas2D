@@ -83,6 +83,37 @@ Other cylinder couplings (R1): L_y = 8ξ gives c_4 = 2.84 and c_8 = 3.98. Narrow
 - Bogoliubov: E/A = −µ²/4c + e_fl, with e_fl = (1/(2L_yΔx)) Σ_{|k|≤M} ∫_{−π}^{π} dθ/2π [E − e − µ], E = √(e(e + 2µ)), e = ε(θ)/Δx² + k_y². e_fl does not depend on c.
 - Circular cutoff check: e_fl = −(µ²/16π)[ln(2Λ²/µ) − ½].
 
+## Quadratic toy model (step T of `06`)
+H = ∫d²x [∇ψ†·∇ψ + µψ†ψ + λ(ψψ + ψ†ψ†)] in the mixed basis (D6), stable for µ > 2|λ| (Karanikolaou et al., arXiv:2006.13143). It is exactly solvable at every (r, M, L_y), and it is the Bogoliubov theory of the projected model at (µ_toy, 2λ) = (µ, µ), which is how the Gaussian tables of this note were obtained.
+
+- Energy per slice of H_code: e = 2^r · ½ Σ_{|k|≤M} ∫dθ/2π (E_k − A_k), with A_k = 4^r ε(θ) + k_y² + µ and E_k = √(A_k² − 4λ²).
+- ⟨a†_{n,k} a_{n,k}⟩ = ⟨(A_k/E_k − 1)/2⟩_θ and ⟨a_{n,k} a_{n,−k}⟩ = −⟨λ/E_k⟩_θ.
+- The ground state is a product over the sectors {0}, {+1, −1}, …: every bond of the chain has the entropy of the cut between slices, S_slice, except the bond between the sites +k and −k, which costs S_split(k) more.
+- Fock truncation is variational (the truncated H is P H P for normal-ordered operators): energies of the truncated model lie above e.
+
+Values at µ = 2, λ = 0.5, L_y = 4, without Fock truncation (**verified**: three exact routes agree to 4e-12, a fourth independent code reproduces every digit, and the MPS reproduces them within its truncations, `wMixedBasisMPS/test/test_toy.jl`):
+
+| r | M | e per slice | N_0 | N_±1 | S_slice | S_split(1) | P(K_A = 0) | P(K_A = ±1) each |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | −0.072037117176 | 0.012113336316 | – | 0.028677648523 | – | 1 | 0 |
+| 1 | 1 | −0.157207887641 | 0.012113336316 | 0.003110444996 | 0.040587166 | 0.010612817 | 0.998556259 | 7.213495e-4 |
+| 1 | 2 | −0.201432225533 | 0.012113336316 | 0.003110444996 | 0.042267779 | 0.010612817 | 0.998395463 | 7.212915e-4 |
+| 2 | 2 | −0.234478009850 | 0.006245 | 0.001650 | 0.044340 | 0.0037 | 0.998224 | – |
+
+Also e = −0.073879061977 at (µ, λ, r, M) = (1, 0.4, 1, 0). At M = 2, S_split(2) = 0.003781 (r = 1).
+
+Truncations needed (discarded weight 1e-6 / 1e-8 / 1e-10, from the exact Schmidt spectrum; **derived**): at (r, M) = (1, 1), χ = 12 / 23 / 47 for the cut between slices and d_0 = 7 (1e-8) or 9 (1e-10), d_1 = 4; at (1, 2), χ = 17 / 41 / 103. The k = 0 site is the demanding one: its reduced state is a squeezed thermal state, not diagonal in Fock, while a site k ≠ 0 is exactly thermal.
+
+Measured with the MPS (one seed, `notebooks/toy_model`, energy error E − e per slice, always positive; **verified** against the exact values above):
+- M = 0, r = 1: 5.8e-9 at d_0 = 9, floor 7e-10 at d_0 ≥ 11 (χ = 11); at χ = 4 / 7 / 12 with d_0 = 12, 9.4e-6 / 8.7e-8 / 3.6e-10.
+- M = 1, r = 1, d_0 = 9, d_1 = 5: 4.9e-5 / 6.5e-6 / 7.4e-7 / 2.9e-7 at χ = 16 / 22 / 34 / 40, then a plateau at 2.0e-7 up to χ = 64 (attributed to the Fock cutoffs, **estimate**). The error sits 2 to 3 orders of magnitude above the exact discarded weight at the same χ.
+- Same at r = 0 (d_0 = 11) and r = 2 (d_0 = 8), χ = 46: 2.5e-7 and 8.4e-7. At L_y = 8, χ = 64: 3.4e-6. At M = 2 (d_0 = 8, d_k = 4), χ = 82: 2.3e-5, plateau from χ ≈ 58.
+- Without the K_y symmetry at M = 1: 1.7e-5 at χ = 16, 3.7e-7 at χ = 34 (26 times the wall time of the symmetric run of the same χ, indicative).
+
+Cutoff dependence (**derived**, checked numerically by one code):
+- r → ∞ at fixed M: e(r) − e(∞) = W λ² β6 Δx + O(Δx²), with the same β6 = 0.17381 as the contact (ratio 1.00000 at r = 10). At r = ∞ and M = 0, e = −(b/6π)[(a² + b²)E(m) − 2a²K(m)], a² = µ − 2|λ|, b² = µ + 2|λ|, m = 1 − a²/b² (complete elliptic integrals).
+- Both cutoffs to infinity: e/L_y diverges as −(λ²/2π) ln Λ, i.e. µ² ln2/8π per doubling at the Bogoliubov point, the drift of `02`. At fixed r it converges in M (the log needs both cutoffs).
+
 ## 2D equation of state at T = 0
 - Fixed µ (Mora–Castin), with ε_µ = 1/ln[8/(µa²e^{2γ+1})] (0.124 at na² = 1e-4) and I ≈ 1.0005:
   Ω/A = −(µ²/16π)[1/ε_µ + ½ + (8I/π)ε_µ],  n = (µ/8π)[1/ε_µ + (8I/π)ε_µ + (4I/π)ε_µ²].

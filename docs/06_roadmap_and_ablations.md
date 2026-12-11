@@ -4,6 +4,7 @@ Each step has its own exact reference. E1 needs no new code and should come firs
 
 | step | goal | exit test |
 |---|---|---|
+| T | Quadratic toy model on the cylinder (done): chain layout, K_y sectors, Jordan MPO with a W-site cell, VUMPS → expansions → L-BFGS, on a model that is exactly solvable at every truncation (`07`) | MPO equal to three independent constructions to 1e-12 (`wMPS.quad_model` at M = 0, MPSKit's local-operator constructor, product-state formula); tripled cell = 3 × one site; ground state energy, occupations, entropies per bond and P(K_A) against the exact solution at M = 0, 1 |
 | E0 | Parameters and conventions: one struct (µ, a, L_y, M, r, wavelet, d_0, d_k, χ, recipe), derived quantities (Δx, k_y list, Λ_x, Λ_y, η, M_max), c supplied by E2, a guard `check_window` | unit tests of conversions; at M = 0 the 1D code receives (µ, c/L_y) |
 | E1 | 1D bench of the renormalised coupling, existing wMPS only: optimise `LL_D6_minimal(µ=1, c=c0(r), r)` for r = 2..5, evaluate with `LL_D6`, compare with Bethe; same series at fixed c = 8 | ratio of successive errors ≈ 8 (≈ 2 at fixed c); error ~1e-4 at r = 3 instead of 1.5 % |
 | E2 | Two-body calculator (`03`) | tests 1–6 of `03` |
@@ -15,6 +16,8 @@ Each step has its own exact reference. E1 needs no new code and should come firs
 | E8 | Shifted basis (optional) | (χ, d) = (1, 1) at α_GP: −µ²/4c to machine precision; c = 0.05–0.2: E/A + µ²/4c → e_fl (`07`) |
 | E9 | refine_x and grow_M (`04`), recalibrating at every step | energy conserved by the embeddings (fixed c, before reoptimisation); with R1, optimal energy decreases monotonically in r |
 | E10 | Production: loops (a, L_y) → M → r → χ | comparisons C6–C8 |
+
+Step T is not on the critical path of the physics (no contact, no coupling to calibrate): it de-risks E5 before any quartic term exists. It leaves E5 with the quartic MPO only: tests (i) and (ii) of E5 have their quadratic analogues in `wMixedBasisMPS/test/test_mpo.jl`, and `jordan_mpo` is the builder E4 will feed.
 
 ## Pitfalls worth knowing in advance
 - **E1:** the paper's χ = 16 entanglement error (~3e-4) is above the expected error at r = 3 (~1e-4). Push χ and the boson cutoff until that error is ≪ 1e-5, and check it with a χ series. With c0 < c the energy is no longer a bound for H at c, so the error can turn negative: look at |error| and at ratios. Use the exact c0 values; the Bethe reference must be good to ≥ 1e-8.

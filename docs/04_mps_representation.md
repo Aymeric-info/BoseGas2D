@@ -15,6 +15,7 @@
 
 ## Virtual spaces and initial state
 - VUMPS does not create sectors. Start from a wide charge range (e.g. −2M..2M) and grow it with expansion (see `08`). Check that no tensor is identically zero because of incompatible sectors.
+- The sectors differ from bond to bond inside a slice. On the bond between the sites +k and −k the left part holds one member of the pair, so the charges are shifted towards +k and each sector mixes several K_A: at M = 1 the toy model ends with (0 ⇒ 9, ±1 ⇒ 6 and 8, ±2 ⇒ 2 and 3) between slices but (0 ⇒ 8, +1 ⇒ 9, −1 ⇒ 3, +2 ⇒ 5, −2 ⇒ 1, +3 ⇒ 2) inside the pair. A hand-made space, the same on every bond, nevertheless reaches the same energy error at equal χ within a factor 2 (**verified** at M = 1, χ = 14, 23, 38, `notebooks/toy_model`); starting small and letting `OptimalExpand` place the states is a convenience there, to be re-tested at larger M.
 - A sensible prior for sector weights is the Gaussian P(K_A) (`07`): K_A = 0 holds > 90 % of the weight up to L_y = 16ξ, symmetric in ±K_A.
 - Never start from the exact vacuum: H conserves N, so the vacuum is a stationary point. Start from a random state or a product of coherent states.
 

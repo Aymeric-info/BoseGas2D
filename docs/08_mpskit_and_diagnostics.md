@@ -1,7 +1,16 @@
 # MPSKit practicalities and diagnostics
 
 ## Version
-wMPS pins MPSKit 0.13 through `AntoineTilloy/MPSKit.jl#dense-blas`, which makes contractions with large MPOs much faster: use it. The notes below come from reading the v0.14.1 source, never from running it. Check every name against the pinned version: `JordanMPOTensor`, `changebonds`, `OptimalExpand`, `RandExpand`, `GradientGrassmann`, `IDMRG2`, `correlation_length`, `transfer_spectrum`, `marek_gap`, `QuasiparticleAnsatz`.
+wMPS pins MPSKit 0.13 through `AntoineTilloy/MPSKit.jl#dense-blas`, which makes contractions with large MPOs much faster: use it. The notes below come from reading the v0.14.1 source; what step T executed on the pinned version (0.13.10) is listed in "Executed on the toy model". Check every name against the pinned version: `JordanMPOTensor`, `changebonds`, `OptimalExpand`, `RandExpand`, `GradientGrassmann`, `IDMRG2`, `correlation_length`, `transfer_spectrum`, `marek_gap`, `QuasiparticleAnsatz`.
+
+## Executed on the toy model (step T, MPSKit 0.13.10 `dense-blas`)
+- **Multi-site Jordan MPO.** `InfiniteMPOHamiltonian(Ws::Vector{<:Matrix})` fails for any cell of more than one site when an identity entry links two levels whose spaces are both still unknown (`@assert missing == missing`, `operators/mpohamiltonian.jl`). Workaround: give the level spaces instead of deducing them, and pass `JordanMPOTensor`s (`wMixedBasisMPS.jordan_mpo`). A one-line fix belongs in the fork.
+- **What the environments need:** the same number of levels on every bond; every site upper triangular in that common labelling; the identity on the two corners. An inner level may have the identity on its diagonal at some sites of the cell only. With the identity at every site MPSKit takes it for a second "done" level and returns a wrong energy without an error (`jordan_mpo` refuses it).
+- **Charges:** for an entry `V_in ⊗ P ← P ⊗ V_out`, a† on a site of mode k needs q_out = q_in + k. The dense basis of `U1Space(m·k ⇒ 1)` is the Fock order for both signs of k.
+- **`expectation_value(ψ, H)` is the sum over the cell** (energy per slice), and `correlation_length` is in units of the cell.
+- Heterogeneous graded physical spaces, Float64, VUMPS, `GradientGrassmann`, `changebonds(ψ, H, OptimalExpand(; trscheme = truncrank(n)), envs)`, `entropy`, `entanglement_spectrum` (a `SectorVector`, iterate with `pairs`) all work on a K_y-graded cell.
+- **VUMPS is a coarse first stage only.** Near its fixed point it can stall for hundreds of iterations around a Galerkin error of 1e-4 to 1e-6, and below ~1e-9 its dynamic tolerance asks the environments for a residual of 1e-14, under their round-off floor (2e-14 to 3e-14 here): every linear solve then runs to its last iteration ("GL failed to converge" warnings). Stopping VUMPS at 1e-4 and finishing with L-BFGS gave the same state 4 times faster. This is hypothesis H1 below, seen at r = 1.
+- Without symmetry, VUMPS stalls on the 3-site cell (Galerkin error 9e-3 after 1000 iterations) where the K_y-graded one converges.
 
 ## Optimisation chain (suggested)
 1. Warm up at small χ.
@@ -18,7 +27,7 @@ Facts behind this choice:
 - Instantiate Float64 explicitly; the default is ComplexF64.
 - Use Julia threads over the sites of the cell with `BLAS.set_num_threads(1)` (OpenBLAS). Watch memory with nested tasks.
 - Environment memory ≈ 2 × W × D_MPO × χ² × 8 bytes, i.e. 7.7 GB at (M, χ) = (3, 400) without symmetry.
-- Check how `expectation_value` normalises a multi-site cell (sum or mean): that is the purpose of the tripled-cell test of E5.
+- `expectation_value` of a multi-site cell is the sum over the cell (tripled-cell test, `wMixedBasisMPS/test/test_mpo.jl`).
 - Always climb from small r and small M. Multigrid experience says that local minima appear at small Δx without a good starting point; a random start at r = 6 does not converge in 1D.
 
 ## The VUMPS instability at high r (untested hypotheses)

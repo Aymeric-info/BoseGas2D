@@ -7,7 +7,8 @@ Workspace for computing the ground state of the 2D Bose gas with contact repulsi
 ```
 .
 ├── docs/            design notes: conventions, regularisation, MPO, roadmap, reference values
-├── notebooks/       cross-algorithm analyses and comparisons
+├── notebooks/       studies: analyses, figures, comparisons between algorithms
+├── runs/            run ledger and small result files
 ├── wMixedBasisMPS/  submodule: mixed basis MPS (wavelets in x, plane waves in y)
 ├── wMPS/            submodule: 1D wavelet MPS package (Julia, MPSKit)
 └── wPEPS/           submodule: PEPS
@@ -92,6 +93,6 @@ git submodule sync
 
 ## Conventions
 
-- Notebooks that use several algorithms go in `notebooks/`. Those specific to one algorithm stay in its repository.
+- Every study (notebooks, their run scripts, figures) goes in `notebooks/`, even when it uses a single algorithm: the algorithm repositories hold code, tests and short examples only. Run outputs go to `runs/`.
 - Log every run with all its parameters (see [`docs/00_README.md`](docs/00_README.md), "Working principles").
 - `Manifest.toml` files are not committed. Versions are pinned by each `Project.toml` and its `[compat]` section.

@@ -13,7 +13,7 @@ given. Update this file when such code appears (the `/retro` skill checks it).
 | kinetic coefficients K (D6, D8) | `docs/01` Coefficients | `wMPS.K6`, `wMPS.K8` (`models.jl`) | `test_data.jl` |
 | four-point overlaps Γ4 (9×9×9 for D6, 369 nonzero) | `docs/01` | `wMPS.Γ4_D6`, `Γ4_D8`, `load_coefficients`, `wMPS/data/*.h5` | `test_data.jl` |
 | scaling function s(x) on a dyadic grid | — | `scaling_function`, `sxdata` (`correlators.jl`), `scaling_moments` (`models.jl`) | `test_correlators.jl` |
-| cylinder, mixed basis ψ(x,y) = Σ s_n(x) e_k(y) a_{n,k} | `docs/01` Cylinder; Motruk et al. 1512.03318 | (to write, E3) | — |
+| cylinder, mixed basis ψ(x,y) = Σ s_n(x) e_k(y) a_{n,k} | `docs/01` Cylinder; Motruk et al. 1512.03318 | `Cylinder`, `ky`, `cellsize` (`wMixedBasisMPS/src/layout.jl`); quartic terms (to write, E3) | `test_layout.jl` |
 | momentum conservation without modulo, \|k_i\| ≤ M | `docs/01` Rules | (to write, E3) | monomial counts `docs/05` §1 |
 
 ## Coupling: a in, c out
@@ -39,18 +39,20 @@ given. Update this file when such code appears (the `/retro` skill checks it).
 | complementary operators (pair channels P†_Q, density channels ρ_q) | `docs/05` §2 | (to write, E4) | — |
 | trap / Gaussian well (finite chains) | `wMPS/README.md` | `LL_D6_trap*`, `LL_D6_gaussian*`, `trap_matrix`, `potential_matrix`, `gaussian_matrix` | `test_trap.jl` |
 | quadratic test model | `wMPS/README.md` | `quad_model`, `quad_model_D8` | `test_models.jl` |
+| quadratic toy model on the cylinder, exact Bogoliubov solution | `docs/06` step T; `docs/07` "Quadratic toy model"; Karanikolaou et al. 2006.13143 | `quad_cylinder`, `quad_jordan`, `quad_energy`, `quad_occupation`, `dispersion` (`wMixedBasisMPS/src/toy.jl`) | `test_mpo.jl`, `test_toy.jl` |
+| Jordan MPO with a W-site cell, heterogeneous physical spaces, K_y charges on the levels | `docs/05` Must; `docs/08` Settings | `jordan_mpo`, `mpo_entry` (`wMixedBasisMPS/src/mpo.jl`) | `test_mpo.jl` (three independent constructions, 1e-12) |
 
 ## State, symmetry, optimisation
 | notion | design note | code | test / reference |
 |---|---|---|---|
-| chain layout, mode order (0, +1, −1, +2, …), K_y sectors, real tensors | `docs/04` | (to write, E5) | ablations A7–A9 (`docs/06`) |
+| chain layout, mode order (0, +1, −1, +2, …), K_y sectors, real tensors | `docs/04` | `modes`, `slot`, `mode_space`, `physical_spaces` (`layout.jl`), `ky_space`, `random_mps` (`groundstate.jl`) in wMixedBasisMPS | `test_layout.jl`; ablations A7–A9 (`docs/06`) |
 | U(1) particle number on finite chains | `wMPS/README.md` | `symmetry = U1Irrep` in every constructor | `test_u1.jl` |
 | local dimensions d_0, d_k; shifted Fock basis for k = 0 | `docs/04` | (to write, E8) | `docs/06` E8 |
 | entanglement budget (area law in L_y) | `docs/04`; `docs/07` Cylinder physics | — | Gaussian estimate only |
-| VUMPS → changebonds(OptimalExpand) → GradientGrassmann | `docs/08` Optimisation chain | `find_groundstate_t` (`timing.jl`) | `test_timing.jl` |
+| VUMPS → changebonds(OptimalExpand) → GradientGrassmann | `docs/08` Optimisation chain | `groundstate` (`wMixedBasisMPS/src/groundstate.jl`); `find_groundstate_t` (`wMPS/src/timing.jl`) | `test_toy.jl`; `test_timing.jl` |
 | timing histories (wall time, energy, Galerkin error / gradient norm) | `wMPS/README.md` Return values | `find_groundstate_t`, `add_histories`, `add_histories_kf`, `optimize_t` | `test_timing.jl` |
 | VUMPS instability at high r (H1–H4) | `docs/08` | — | — |
-| multi-site cell normalisation of `expectation_value` | `docs/08` Settings; `docs/06` E5 (ii) | (to write, E5) | tripled-cell test |
+| multi-site cell normalisation of `expectation_value` (sum over the cell) | `docs/08` Settings; `docs/06` E5 (ii) | `jordan_mpo` docstring | `test_mpo.jl` "expectation_value is the sum over the cell" |
 
 ## Refinement (r → r+1) and M-growth
 | notion | design note | code | test / reference |
@@ -66,7 +68,7 @@ given. Update this file when such code appears (the `/retro` skill checks it).
 | g1(x) = ⟨ψ†(x)ψ(0)⟩, density of a finite chain | `wMPS/README.md` | `continuum_density`, `onebody_operators` (`correlators.jl`) | `test_correlators.jl` |
 | g2 / density-density ⟨ψ†ψ†ψψ⟩ | `wMPS/README.md` | `nn_correlator`, `transfer`, `close_environment` | `test_correlators.jl` |
 | Tonks–Girardeau limit (box, trap) | `wMPS/README.md` | `box_levels`, `tg_box_density`, `trap_levels`, `tg_trap_density` | `test_finite.jl` |
-| stationarity ∂E/∂µ = −⟨N⟩, ±K_A symmetry, P(K_A) | `docs/08` Cheap diagnostics | (to write) | Gaussian table in `docs/07` |
+| stationarity ∂E/∂µ = −⟨N⟩, ±K_A symmetry, P(K_A) | `docs/08` Cheap diagnostics | `occupations` (`groundstate.jl`); the rest (to write) | Gaussian table in `docs/07`; `test_toy.jl` (P(K_A), M = 1) |
 | extrapolation order χ → r → M → L_y; Richardson in r | `docs/08` Error control; `docs/06` E10 | (to write) | — |
 | never the variance of the continuum H (infinite for D6) | `docs/08` Error control | — | — |
 
