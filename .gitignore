@@ -6,3 +6,12 @@ Manifest.toml
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Claude Code: per-machine settings (the rest of .claude/ is committed)
+.claude/settings.local.json
+
+# Run outputs: the ledger and small summaries are committed, heavy files are not
+runs/**/*.h5
+runs/**/*.jld2
+runs/**/*.jls
+runs/**/*.bin
