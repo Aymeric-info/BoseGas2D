@@ -8,14 +8,15 @@ Workspace for computing the ground state of the 2D Bose gas with contact repulsi
 .
 ├── docs/        design notes: conventions, regularisation, MPO, roadmap, reference values
 ├── notebooks/   cross-algorithm analyses and comparisons
-└── wMPS/        submodule: 1D wavelet MPS package (Julia, MPSKit)
+├── wMPS/        submodule: 1D wavelet MPS package (Julia, MPSKit)
+└── wPEPS/       submodule: PEPS
 ```
 
 | folder | algorithm | repository | status |
 |---|---|---|---|
 | `wMPS/` | 1D wavelet MPS (Lieb-Liniger), base for the mixed basis | [mollykaplan/wMPS](https://github.com/mollykaplan/wMPS) | external, used as is |
 | _to add_ | mixed basis: wavelets in x, plane waves in y, on a cylinder | — | planned |
-| _to add_ | PEPS | — | planned |
+| `wPEPS/` | PEPS | [Aymeric-info/wPEPS](https://github.com/Aymeric-info/wPEPS) | started |
 
 Start with [`docs/00_README.md`](docs/00_README.md): it gives the goal, the three rules that shape the code, and the role of each note.
 
@@ -46,14 +47,14 @@ git pull --recurse-submodules
 **Change an algorithm**: this takes two commits, one in the submodule and one here.
 
 ```bash
-cd PEPS2D                     # inside the submodule
+cd wPEPS                      # inside the submodule
 git switch main               # submodules are checked out on a detached HEAD
 # ... edit, test ...
 git commit -am "..." && git push
 
 cd ..                         # back to the workspace
-git add PEPS2D                # record the new version of the submodule
-git commit -m "Bump PEPS2D" && git push
+git add wPEPS                 # record the new version of the submodule
+git commit -m "Bump wPEPS" && git push
 ```
 
 If the workspace commit is pushed without the submodule commit, the other machines cannot find that version. To push both at once from the workspace:

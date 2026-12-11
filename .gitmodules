@@ -1,3 +1,6 @@
 [submodule "wMPS"]
 	path = wMPS
 	url = https://github.com/mollykaplan/wMPS.git
+[submodule "wPEPS"]
+	path = wPEPS
+	url = https://github.com/Aymeric-info/wPEPS.git
