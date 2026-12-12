@@ -180,6 +180,31 @@ Every one of these states sits 2e-5 to 4e-4 above ω_YY(µ, c_1D(c; r, M, L_y))/
 
 Extrapolated in 1/ξ_χ²: Ω/A = −0.17928, n = 0.3331 (**estimate**: one truncation, no extrapolation in M, r or L_y). For comparison: Mora–Castin on the infinite plane −0.17619 and 0.3333; with the Bogoliubov finite-size term ΔFS = −0.0037 below, −0.1799; Bogoliubov of the projected model −0.17449 and 0.3251. At χ = 64: occupations per site 0.3264 (k = 0), 0.00288 (each of ±1), 0.00044 (each of ±2), i.e. 2.0 % of the density outside k = 0; P(K_A) = 0.99643, 1.64e-3 (each of ±1), 1.4e-4 (each of ±2); ⟨K_A²⟩ = 4.4e-3.
 
+**Production grid E10** (R1′, K_y, d_0 = 6 or 8, d_k = 3; every M grown from M = 0 with `grow_modes`, `recalibrate`, `seed_sectors`; χ = 24, 32, 48, M = 3 stopping at 32 for L_y ≥ 3ξ; 49 states on 21 truncations, 2 h 50 of optimisation; `notebooks/production.ipynb`). Ω/A extrapolated linearly in 1/ξ_χ² over the two largest χ, with in brackets its distance to the best variational value, in units of the last digit:
+
+| L_y/ξ | Δx | M = 0 (χ = 16) | M = 1 | M = 2 | M = 3 |
+|---|---|---|---|---|---|
+| 2 | ξ/2 | −0.199173 | −0.199033(20) | −0.19911(11) | – |
+| 2 | ξ/4 | −0.199195 | −0.199182(22) | −0.19934(19) | −0.19941(29) |
+| 3 | ξ/2 | −0.185689 | −0.184145(25) | −0.18432(6) | – |
+| 3 | ξ/4 | −0.185497 | −0.184013(32) | −0.18432(14) | −0.1846(8) |
+| 4 | ξ/2 | −0.183050 | −0.179196(22) | −0.17948(13) | – |
+| 4 | ξ/4 | −0.182827 | −0.178934(37) | −0.17936(21) | −0.1791(4) |
+
+Bare couplings at Δx = ξ/4, M = 0..3: 2.060, 2.752, 3.178, 3.473 (L_y = 2ξ); 1.843, 2.439, 2.828, 3.114 (3ξ); 1.710, 2.242, 2.596, 2.866 (4ξ).
+
+Retained values (M = 2, Δx = ξ/4; **estimate**, uncertain by 2 on the last digit, dominated by χ) against the references:
+
+| L_y/ξ | Ω/A | n | quasi-1D ω_YY(µ, c_1D)/L_y | Mora–Castin + ΔFS | Ω/(quasi-1D) − 1 | Ω/(MC + ΔFS) − 1 | n/n_MC − 1 |
+|---|---|---|---|---|---|---|---|
+| 2 | −0.1993 | 0.3530 | −0.199290 | (not applicable) | +3e-4 | – | +5.9e-2 |
+| 3 | −0.1843 | 0.3378 | −0.185516 | −0.184046 | −6.4e-3 | +1.5e-3 | +1.4e-2 |
+| 4 | −0.1794 | 0.3334 | −0.182824 | −0.179900 | −1.9e-2 | −3.0e-3 | +3.5e-4 |
+
+(Ω − Ω_MC) L_y³ = −0.220 and −0.203 at L_y = 3 and 4ξ, against −ζ(3)c_s/2π = −0.271 at leading order (−0.212 and −0.238 with the correction of ΔFS). At L_y = 4ξ: na² = 0.998e-4 and E/N a² = 1.383e-4, 2.4 % below diffusion Monte Carlo on the plane at 1e-4. Resolution: |Ω(ξ/4) − Ω(ξ/2)| ≤ 2.7e-4 on the nine truncations, with either sign; at M = 0 the error against Yang–Yang goes from 2.2e-4 to 3e-6 (L_y = 4ξ) and from 1.7e-4 to 2e-5 (3ξ). The truncation (4, 2, 2) reached by a random start up to χ = 64 gives −0.17928 (table above).
+
+At χ = 48, M = 2: density outside k = 0: 0.6 %, 1.3 %, 2.0 % for L_y = 2, 3, 4ξ; 1 − P(K_A = 0) = 3.0e-4, 1.4e-3, 3.6e-3; ⟨K_A²⟩ = 3.5e-4, 1.7e-3, 4.4e-3.
+
 **Entanglement** (**estimate** from the same runs): the entropy of the cut between slices follows S ≈ S_0 + (1/6) ln ξ_χ with S_0 ≈ 0.11 for all cylinders run (L_y = 1.5 to 4ξ, M = 1, 2), and M = 0 at L_y = 1.5ξ sits on the same line; the term 0.05 L_y/ξ of `04` is not resolved at L_y ≤ 4ξ.
 
 **Local dimensions** (L_y = 2ξ, M = 1, Δx = ξ/2, χ = 24): Ω/A − Ω/A(d_0 = 10, d_k = 5) = 3.2e-4, 5.9e-7, 2e-12 for (d_0, d_k) = (4, 2), (5, 3), (8, 4).

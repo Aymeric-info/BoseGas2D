@@ -18,7 +18,7 @@ Each step has its own exact reference. E1 needs no new code and should come firs
 | E10 | Production: loops (a, L_y) → M → r → χ | comparisons C6–C8 |
 
 ## Status (12 Dec 2026)
-Code in `wMixedBasisMPS` (tests in `test/test_<theme>.jl`, 364 assertions, 10 to 15 min), studies in `notebooks/` (`coupling.ipynb`, `mpo.ipynb`, `cylinder.ipynb`), numbers in `07` under "Measured". Laptop scale only: L_y ≤ 4ξ, M ≤ 2, χ ≤ 64.
+Code in `wMixedBasisMPS` (tests in `test/test_<theme>.jl`, 364 assertions, 10 to 15 min), studies in `notebooks/` (`coupling.ipynb`, `mpo.ipynb`, `cylinder.ipynb`, `production.ipynb`), numbers in `07` under "Measured". Desktop scale only: L_y ≤ 4ξ, M ≤ 3, χ ≤ 64.
 
 | step | status | evidence |
 |---|---|---|
@@ -32,7 +32,7 @@ Code in `wMixedBasisMPS` (tests in `test/test_<theme>.jl`, 364 assertions, 10 to
 | E7 | done for M = 0..2 | Ω per unit length within 1.4e-4 of each other for M = 0, 1, 2 and 8e-4 above Yang–Yang at χ = 32; with the bare coupling of M = 1 kept: 11 % above (M = 0), 3.5 % below (M = 2). `notebooks/cylinder.ipynb` §1 |
 | E8 | done (two weak-coupling points, χ ≤ 16) | `test_shifted.jl`: GP identity to 1e-11; Ω/A + µ²/4c = −0.0880 (c = 0.2) and −0.0884 (c = 0.1) against e_fl = −0.0886, with d_0 = 6 and 8, where the unshifted basis at d_0 = 6 fails. `cylinder.ipynb` §5 |
 | E9 | grow_M done; refine_x at M = 0 only | `test_transitions.jl`: energy conserved to 1e-11 (grow) and 1e-10 (refine, two-site cell; 1e-13 measured). The path M = 0 → refine_x → grow, recalibrated at each step, works once the new K_y sectors are seeded (`seed_sectors`, `04`); with R1′ there is no monotony in r to test. The M ≥ 1 circuit (SWAP network) is not written |
-| E10 | first points only | A1 at L_y = 2ξ on four truncations; reference configuration L_y = 4ξ, M = 2, Δx = ξ/4 up to χ = 64: Ω/A = −0.17928 extrapolated in 1/ξ_χ², 0.35 % from Mora–Castin plus the finite-size term. No extrapolation in M or L_y: needs a compute node |
+| E10 | done at desktop scale, one scattering length | grid L_y = 2, 3, 4ξ × M = 0..3 × Δx = ξ/2, ξ/4 × χ = 24, 32, 48 (`production.ipynb`). Retained (M = 2, ξ/4, χ → ∞): Ω/A = −0.1993, −0.1843, −0.1794 (±2e-4), n = 0.3530, 0.3378, 0.3334. Quasi-1D at 2ξ (3e-4 from Yang–Yang); 0.15 % and 0.3 % from Mora–Castin plus the finite-size term at 3 and 4ξ (C6, C8 at that level; C7 by 2.4 % in E/N, finite L_y). Not reached: laws of convergence in M and Δx, L_y ≥ 6ξ, χ ≥ 100 at M ≥ 3, other a: compute node |
 
 Ablations run: A1 (the three recipes, `cylinder.ipynb` §2), A5 (shifted basis), A6 (d_0, d_k), A7 (K_y against no symmetry, one point), A10 (climb against direct, one point). Not run: A2, A3, A4, A8, A9, A11–A13.
 

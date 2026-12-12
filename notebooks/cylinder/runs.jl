@@ -48,11 +48,13 @@ end
 
 Ground state of `gas` at growing bond dimension, one record per entry of `χs`: from `ψ` (a random
 state of virtual space `V0` by default), VUMPS, then towards each target rounds of "expand the
-bonds by half, VUMPS again", and L-BFGS only once the target is reached. Returns the last state.
+bonds by half, VUMPS again", and L-BFGS only once the target is reached. Returns the last state,
+or with `keep_first` the state at the first target, to start another truncation from.
 """
 function optimise(series, gas; χs, ψ = nothing, symmetry = U1Irrep, α = 0.0, tol = 1.0e-5,
-                  V0 = symmetry === Trivial ? ℂ^8 : ky_space(4, 2, 1), note = "")
+                  V0 = symmetry === Trivial ? ℂ^8 : ky_space(4, 2, 1), note = "", keep_first = false)
     H = bose_cylinder(symmetry, gas; α)
+    smallest = ψ
     isnothing(ψ) && (ψ = random_mps(gas.cyl, symmetry, V0))
     t = @elapsed ((ψ, envs) = groundstate(ψ, H; tol, finish = false))
     for χ in χs
@@ -62,9 +64,13 @@ function optimise(series, gas; χs, ψ = nothing, symmetry = U1Irrep, α = 0.0, 
         end
         t += @elapsed ((ψ, envs) = groundstate(ψ, H; tol, vumps_maxiter = 30, maxiter = 600))
         save(series, ψ, H, envs, gas, t; α, tol, note)
+        χ == first(χs) && (smallest = ψ)
     end
-    return ψ
+    return keep_first ? smallest : ψ
 end
+
+#cut the bonds of a state back to χ (wMPS.trunc_bonds, which works with any symmetry)
+wMPS_trunc(ψ, χ) = maxdim(ψ) > χ ? wMixedBasisMPS.wMPS.trunc_bonds(ψ, χ) : ψ
 
 cylinder(; Ly, M, r, d0 = 6, dk = 3) = Cylinder(; Ly, M, r, d0, dk)
 
@@ -167,6 +173,27 @@ SERIES["climb"] = function (args)
         #cannot open them between slices: seed every bond with the new momenta
         ψ = seed_sectors(ψ, U1Space(q => 2 for q in (-m):m if q != 0))
         ψ = optimise("climb", gas; χs = (χ0 + (χ - χ0) * m ÷ M,), ψ, note = "grown to M = $m")
+    end
+end
+
+#E10: production for one (Ly, r), a = 0.0173 ξ, R1′. The ground state at M = 0 is grown one pair
+#of transverse modes at a time (grow_modes, recalibration, seed_sectors), and at every M the bond
+#dimension goes through the same targets, for the extrapolation in 1/ξ_χ². Each M starts from the
+#smallest state of the previous one, cut back to χ = 16; M ≥ 3 stops at χ = 32. args: Ly r Mmax χ...
+SERIES["production"] = function (args)
+    Ly, r, Mmax = parse(Float64, args[1]), parse(Int, args[2]), parse(Int, args[3])
+    χs = Tuple(parse.(Int, args[4:end]))
+    μ, a = 1.0, 0.0173
+    #n Ly Δx bosons on a k = 0 site: 0.17 to 0.67 here
+    cyl = cylinder(; Ly, M = 0, r, d0 = Ly * 2.0^-r > 1.5 ? 8 : 6, dk = 3)
+    gas = BoseGas(cyl; μ, a)
+    seed = optimise("production", gas; χs = (16,), V0 = ky_space(6))
+    for m in 1:Mmax
+        ψ, cyl = grow_modes(wMPS_trunc(seed, 16), cyl)
+        gas = recalibrate(gas, cyl)
+        ψ = seed_sectors(ψ, U1Space(q => 1 for q in (-m):m if q != 0))
+        #desktop budget: one step in χ from 32 to 48 costs 8 minutes at M = 1 and grows with M
+        seed = optimise("production", gas; χs = m >= 3 ? filter(<=(32), χs) : χs, ψ, keep_first = true)
     end
 end
 
