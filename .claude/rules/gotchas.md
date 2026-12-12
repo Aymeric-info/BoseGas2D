@@ -27,8 +27,13 @@
   disconnected states: energies and entropies are meaningless, with no error. Use `ky_space(n)`.
 - After `grow_modes`, call `seed_sectors` before optimising: otherwise the state converges to the
   ground state *without* the new modes (no error, an energy 10 % too high).
-- `refine_x` conserves the energy only for the state with two sites per cell (`single_site = false`);
-  the projection on one site per cell changes it by up to a few per cent at coarse r.
+- `refine_x` conserves the energy only for the state with two slices per cell (`single_site = false`);
+  the projection on one slice per cell changes it by up to a few per cent at coarse r. After it,
+  optimise with L-BFGS alone (`vumps_maxiter = 0`): at Δx ≤ ξ/8 VUMPS costs 4 s per iteration and stalls.
+- VUMPS and L-BFGS never move states between K_y sectors: a χ reached by expansions alone can be a
+  trap (energy 5e-3 too high, converged, no error). Expand to 1.5χ and cut back with
+  `wMPS.trunc_bonds` (`expand_to` in `notebooks/cylinder/runs.jl`); check that the sectors ±K of the
+  bond between slices have similar sizes.
 - Windows: `julia` is not on the PATH of the app's shell; `~/bin/julia` is a wrapper to the winget
   install. Jobs started with `nohup … &` are found again by the pid they print (`runlib.jl`), not by
   their command line. Notebooks run with the local `.venv` (uv, Python 3.13): `.venv/Scripts/python`.

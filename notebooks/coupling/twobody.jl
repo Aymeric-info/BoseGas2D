@@ -59,8 +59,8 @@ function two_particles(gas, nslices)
     bethe = lieb_liniger_box(L, cylinder_coupling_1d(a, gas.cyl.Ly)) - 2 * (π / L)^2
     println("two particles: Ly=$(gas.cyl.Ly) M=$(gas.cyl.M) r=$r recipe=$(gas.recipe) c=$(gas.c) shift=$(E2 - 2 * E1) bethe=$bethe")
     flush(stdout)
-    return (; Ly = gas.cyl.Ly, M = gas.cyl.M, r, nslices, recipe = gas.recipe, c = gas.c, E1, E2, shift = E2 - 2 * E1,
-            L, bethe, c1d = coupling_1d(gas.c; r, M = gas.cyl.M, Ly = gas.cyl.Ly), c1d_target = cylinder_coupling_1d(a, gas.cyl.Ly))
+    return (; Ly = gas.cyl.Ly, M = gas.cyl.M, r, nslices, recipe = gas.recipe, wavelet = gas.wavelet, c = gas.c, E1, E2, shift = E2 - 2 * E1,
+            L, bethe, c1d = coupling_1d(gas.c; r, M = gas.cyl.M, Ly = gas.cyl.Ly, gas.wavelet), c1d_target = cylinder_coupling_1d(a, gas.cyl.Ly))
 end
 Ly, length_box = 2.0, 20.0
 cfixed = calibrate(a; r = 1, M = 0, Ly)
@@ -70,6 +70,10 @@ data["two_particles"] = [two_particles(recipe === :fixed ? BoseGas(Cylinder(; Ly
                                        BoseGas(Cylinder(; Ly, M, r, d0 = 3, dk = 3); μ = 0.0, a, recipe),
                                        round(Int, length_box * 2^r))
                          for (M, r) in points for recipe in (:R1p, :R1, :fixed)]
+#A3 of docs/06: the same with D8 scaling functions, R1′
+data["two_particles_D8"] = [two_particles(BoseGas(Cylinder(; Ly, M, r, d0 = 3, dk = 3); μ = 0.0, a, wavelet = :D8),
+                                          round(Int, length_box * 2^r))
+                            for (M, r) in ((0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2))]
 
 mkpath(dirname(OUT))
 write(OUT, json(data))

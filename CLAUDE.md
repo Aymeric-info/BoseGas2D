@@ -6,7 +6,8 @@ Daubechies scaling functions in x (wavelet MPS, Kaplan & Tilloy arXiv:2606.23823
 Status: the pipeline E0–E9 of `docs/06` is implemented and tested in `wMixedBasisMPS` (calibration
 a → c, certified slice-graded MPO, ground states, embeddings); first ground states of the interacting
 gas and a production grid at desktop scale exist (L_y ≤ 4ξ, M ≤ 3, χ ≤ 64; `notebooks/cylinder.ipynb`,
-`production.ipynb`). Wider cylinders and larger χ need a compute node.
+`production.ipynb`), and the refinement in x works at any M (`refinement.ipynb`, with the ablations
+A2, A3, A9, A11). Wider cylinders and larger χ need a compute node.
 
 ## Where things are
 | path | what | may I edit? |

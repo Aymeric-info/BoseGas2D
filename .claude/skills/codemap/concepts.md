@@ -62,7 +62,7 @@ given. Update this file when such code appears (the `/retro` skill checks it).
 | D6 refinement circuit (scaling mode n → 2n..2n+5) | `wMPS/README.md` "When to refine"; paper 2606.23823 | `MPSrefine`, `Afock`, `Vfock`, `h6`, `single_site`, `trunc_bonds` (`refinement.jl`) | `test_refinement.jl` |
 | refine + L-BFGS between levels | `wMPS/README.md` | `refinement_alg`, `refine_optim` | `test_refinement.jl` |
 | finite-chain refinement, vacuum projection p | `wMPS/README.md` Finite chains | `MPSrefine_finite`, `finite_groundstates` (`finite.jl`) | `test_refine_finite.jl`, `test_finite.jl` |
-| refine_x and grow_M with recalibration of c | `docs/04` Moving between truncations; `docs/06` E9 | `grow_modes`, `refine_x` (M = 0) (`wMixedBasisMPS/src/transitions.jl`), `recalibrate` | `test_transitions.jl` (energy conserved to 1e-11 and 1e-10) |
+| refine_x and grow_M with recalibration of c | `docs/04` Moving between truncations; `docs/06` E9 | `grow_modes`, `refine_x` (any M: `apply_pair!`, `reorder!`, `one_slice_candidates`), `seed_sectors` (`wMixedBasisMPS/src/transitions.jl`), `recalibrate` | `test_transitions.jl` (energy conserved to 1e-11 and 1e-10) |
 
 ## Observables and diagnostics
 | notion | design note | code | test / reference |

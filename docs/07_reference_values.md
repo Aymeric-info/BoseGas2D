@@ -213,6 +213,37 @@ At χ = 48, M = 2: density outside k = 0: 0.6 %, 1.3 %, 2.0 % for L_y = 2, 3, 4�
 
 **Path to a truncation** (L_y = 2ξ, target (M, r) = (2, 2), χ = 32, R1′ at every step): M = 0 at Δx = ξ/2 (χ = 16, Ω/A = −0.199173), refined in x (−0.199195 after optimisation), grown to M = 1 (χ = 24, −0.198964) and M = 2 (χ = 32, −0.198937), 7 minutes in all; direct optimisation −0.199076. Without `seed_sectors` after each growth: −0.18041 and −0.17611.
 
+**Refinement in x at M ≥ 1** (L_y = 2ξ, M = 1, d_0 = 6, d_k = 3, K_y; ground state at ξ/2 refined twice with `refine_x`, recalibrated and optimised with L-BFGS at each resolution; `notebooks/refinement.ipynb`). The state with two slices per cell has the grand potential of the state it comes from to 4e-8 (ξ/2 → ξ/4) and 3e-9 (ξ/4 → ξ/8) at the same bare coupling (**verified**: the embedding is exact, tested to 1e-12 on random states); projected on one slice per cell and with the new coupling it starts 1.6 % and 0.7 % above the optimum.
+
+| Δx | ξ/2 | ξ/4 | ξ/8 |
+|---|---|---|---|
+| R1′: c | 2.4446 | 2.7517 | 2.9774 |
+| R1′, χ = 24 | −0.198941 | −0.199063 | −0.199143 |
+| R1′, χ = 32 | −0.198983 | −0.199127 | −0.199215 |
+| R1′, χ = 48 | −0.199017 | −0.199162 | −0.199256 |
+| ξ_χ / ξ at χ = 48 | 19.1 | 7.5 | 3.4 |
+| R1′, extrapolated in 1/ξ_χ² (χ = 32, 48) | −0.19903 | −0.19918 | −0.19929 |
+| R1 (c = 3.2856), χ = 24 | −0.174135 | −0.185372 | −0.191838 |
+
+R1 decreases monotonically (exit test of E9; steps in a ratio 1.74, Richardson of order 1: −0.1983). R1′ goes down by 1.4e-4 and 0.9e-4 per level at every χ: the resolution error at ξ/4 is 1e-4 (**estimate**; no law, the bond-dimension error grows with r at fixed χ). The R1 state at ξ/2 comes from the expansions alone and is in the sector trap below (−0.174496 by direct optimisation, A1 table). Quasi-1D reference −0.199290. At M = 2 the refinement from ξ/2 gives −0.198667 at ξ/4, χ = 24.
+
+**Sectors of the bonds** (L_y = 2ξ, M = 1, Δx = ξ/4, χ = 24, K_y ⇒ states on the bond between slices): expansions alone (0 ⇒ 17, +1 ⇒ 1, −1 ⇒ 6), Ω/A = −0.198103, converged; cut from 36 states (17, 3, 4), −0.199050; cut from 48 (17, 4, 3), −0.199041; expansions then 5 sweeps of two-site IDMRG (16, 4, 4), −0.199063; refined from ξ/2, −0.199063; direct from a random state, −0.199038. At M = 2: −0.198714 (expansions and IDMRG), −0.198667 (refined), −0.198707 (grown from M = 0), −0.198971 (random state with a wide range of sectors).
+
+**End of the optimisation, A11** (same truncation, from one state at χ = 24): VUMPS 30 iterations −0.199049700 (64 s), 150 iterations −0.199049714 (319 s), L-BFGS −0.199049714 (46 s), 5 sweeps of IDMRG2 −0.199071922 (100 s, sectors changed). From the trapped state (−0.198102): VUMPS and L-BFGS −0.198103, IDMRG2 −0.199026 (73 s).
+
+**Matching energy, A2** (same truncation): κ² = µ gives c = 2.7725 instead of 2.7517 and Ω/A = −0.198414 (χ = 24), −0.198476 (χ = 32) against −0.199050, −0.199112: +6.4e-4 at both χ; the quasi-1D value at its zero-energy 1D coupling moves by the same amount (−0.198649). **Complex tensors, A9**: −0.1990497143 for both scalar types, 666 s against 251 s.
+
+**D8 against D6, A3.** Two bosons (L_y = 2ξ, R1′, relative error of the shift, ED against the Bethe ansatz):
+
+| Δx | 1 | 1/2 | 1/4 | 1/8 |
+|---|---|---|---|---|
+| D6, M = 0 | 5.8e-3 | 7.6e-4 | 9.6e-5 | 1.2e-5 |
+| D8, M = 0 | 1.3e-3 | 1.5e-4 | 1.9e-5 | 2.4e-6 |
+| D6, M = 1 | 5.9e-3 | 6.5e-4 | −8.3e-5 | – |
+| D8, M = 1 | 1.3e-3 | 1.7e-5 | −1.7e-4 | – |
+
+The M = 1 line of the two-boson table above gives the absolute value at ξ/4; the sign is negative. M = 1 minus M = 0 is −1.1e-4, −1.8e-4 (D6) and −1.4e-4, −1.9e-4 (D8) at ξ/2, ξ/4: not an error of the x basis. Many bosons on the narrow cylinder (L_y = 1.5ξ, M = 0, χ = 32, relative error against Yang–Yang −0.219752): D6 2.5e-3 (ξ/2), 7.0e-4 (ξ/4); D8 1.7e-3, 2.6e-4. R1′ couplings of D8: 2.1681, 2.2757 (D6: 2.0991, 2.2377). At L_y = 2ξ, M = 1, ξ/2, χ = 24: D8 −0.198900, D6 −0.198941. Slice-graded MPO of D8: 84 states (M = 0), [375, 367, 332] (M = 1), [677, 681, 663, 639, 580] (M = 2), residual ≤ 9e-14.
+
 **Cost** (one thread, quiet machine): one VUMPS iteration 0.21 s (M = 0, χ = 16), 0.55 s (M = 1, χ = 24, K_y), 2.5 s (same without symmetry), 0.81 s (M = 2, χ = 24); the same M = 0 problem with the 45 one-dimensional levels of `wMPS.LL_D6_minimal` costs 0.75 s. Building the certified MPO: 0.1, 0.9, 4.5, 21 s for M = 1..4.
 
 ## 2D equation of state at T = 0
