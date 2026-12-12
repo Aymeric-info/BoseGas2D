@@ -3,8 +3,9 @@
 Ground state (T = 0) of the 2D Bose gas with contact repulsion on an infinite cylinder R × [0, L_y]:
 Daubechies scaling functions in x (wavelet MPS, Kaplan & Tilloy arXiv:2606.23823), plane waves in y
 (mixed basis, Motruk et al. arXiv:1512.03318). Julia + MPSKit. Supervisor: A. Tilloy.
-Status: first code. `wMixedBasisMPS` runs a quadratic toy model that is exactly solvable (step T of
-`docs/06`); the interacting gas is not implemented yet. The roadmap is E0–E10 in `docs/06`.
+Status: the pipeline E0–E9 of `docs/06` is implemented and tested in `wMixedBasisMPS` (calibration
+a → c, certified slice-graded MPO, ground states, embeddings); first ground states of the interacting
+gas exist at L_y ≤ 4ξ, M ≤ 2, χ ≤ 64 (`notebooks/cylinder.ipynb`). Production (E10) needs a compute node.
 
 ## Where things are
 | path | what | may I edit? |
@@ -13,7 +14,7 @@ Status: first code. `wMixedBasisMPS` runs a quadratic toy model that is exactly 
 | `wMixedBasisMPS/` | submodule, our 2D mixed-basis MPS package (to build, reusing wMPS) | yes: main work goes here |
 | `wPEPS/` | submodule, separate PEPS exploration (not part of the MPS roadmap) | yes, if asked |
 | `wMPS/` | submodule, upstream 1D wavelet MPS package (mollykaplan/wMPS) | **no**: read and reuse only |
-| `notebooks/` | every study and figure (never inside the algorithm repos); `<study>/` holds its run script | yes |
+| `notebooks/` | every study and figure (never inside the algorithm repos); `<study>/` holds its run script, `runlib.jl` the shared output helpers | yes |
 | `runs/ledger.jsonl` | one line per numerical run (`/log-run`) | append only |
 | `../knowledge/` | outside the repo, not versioned: papers, courses, French source notes (`Passage_2D_*.pdf`, the origin of `docs/`) | add downloads |
 
@@ -40,8 +41,14 @@ Status: first code. `wMixedBasisMPS` runs a quadratic toy model that is exactly 
 julia --project=wMPS -e 'using Pkg; Pkg.instantiate()'
 # Targeted tests (shares runtests.jl helpers, no fresh env): ≈100 s for test_minimal, mostly compilation
 julia --project=wMPS --startup-file=no .claude/skills/test-loop/scripts/jltest.jl wMPS minimal u1
-# Same for our package: ≈8 min for everything, almost all of it compilation
-julia --project=wMixedBasisMPS --startup-file=no .claude/skills/test-loop/scripts/jltest.jl wMixedBasisMPS
+# Same for our package: ≈15 min for everything, almost all of it compilation; name files to go faster
+julia --project=wMixedBasisMPS --startup-file=no .claude/skills/test-loop/scripts/jltest.jl wMixedBasisMPS terms automaton
+# Runs of a study (one JSON line per state in runs/<study>/runs.jsonl, RUNLOG lines for the ledger)
+BLAS_THREADS=2 julia --project=notebooks --startup-file=no notebooks/cylinder/runs.jl chi 2.0 1 2 16 24 32
+# Several runs: one at a time, light load (the user's PC is also his desk)
+printf 'chi 2.0 1 2 16 24 32\nclimb 2.0 2 2 32\n' | bash notebooks/queue.sh cylinder
+# Notebooks are executed with the local Python environment
+.venv/Scripts/python -m jupyter nbconvert --to notebook --execute --inplace notebooks/cylinder.ipynb
 # Full suite (authoritative; WMPS_SLOW_TESTS=true adds LL_D8)
 julia --project=wMPS -e 'using Pkg; Pkg.test()'
 # Where is a symbol defined / used

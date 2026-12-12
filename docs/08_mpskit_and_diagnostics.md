@@ -12,6 +12,19 @@ wMPS pins MPSKit 0.13 through `AntoineTilloy/MPSKit.jl#dense-blas`, which makes 
 - **VUMPS is a coarse first stage only.** Near its fixed point it can stall for hundreds of iterations around a Galerkin error of 1e-4 to 1e-6, and below ~1e-9 its dynamic tolerance asks the environments for a residual of 1e-14, under their round-off floor (2e-14 to 3e-14 here): every linear solve then runs to its last iteration ("GL failed to converge" warnings). Stopping VUMPS at 1e-4 and finishing with L-BFGS gave the same state 4 times faster. This is hypothesis H1 below, seen at r = 1.
 - Without symmetry, VUMPS stalls on the 3-site cell (Galerkin error 9e-3 after 1000 iterations) where the K_y-graded one converges.
 
+## Executed on the interacting gas (steps E5 to E9, MPSKit 0.13.10 `dense-blas`)
+- **Levels need not be one-dimensional.** A `JordanMPOTensor` level can carry any graded space, and an entry between two such levels is an ordinary four-leg tensor. The quartic MPO uses 7 levels (`05`): the environments then cost a few dense contractions per site instead of one pass per state, and the effective Hamiltonian contracts 5 dense blocks.
+- **A diagonal entry that is not the identity is allowed** when the level lacks one on at least one site of the cell: `isemptylevel` is then true and no linear system is solved for that level (`environments/infinite_envs.jl`). This is what the slice grades rely on.
+- A level that has no state on some bond (grade 4 between two slices) still needs a space there: a neutral one-dimensional space that nothing reaches.
+- **Finite cylinders** take the same site tensors, the first with the "not started" row only and the last with the "done" column only, built directly as `JordanMPOTensor`s with the spaces given (`automaton_mpo(...; nslices)`).
+- **Symmetries:** `U1Irrep` (K_y), `U1Irrep ⊠ U1Irrep` (N, K_y) and `Trivial` all work for the MPO; finite DMRG in a sector (N, K) needs a random initial state with about 20 states per sector (2 leave DMRG2 in an excited state, `finite_groundstate`).
+- A random `InfiniteMPS` with charged virtual sectors at M = 0, where every site is neutral, is a sum of disconnected states and gives meaningless numbers without any error.
+- `SparseArrays` and `TensorKit` both export `permute`: import `sparse` only.
+- `correlator` of this version wants operators with a utility leg; `g1` contracts the transfer matrices itself.
+- First runs: at L_y = 2, M = 1, r = 1 the chain VUMPS → expansions → L-BFGS reaches χ = 34 in 6 minutes (one process, 8 BLAS threads, compilation included) with no "GL failed to converge" warning.
+- **Where the time goes** (profiled, one thread, quiet machine; values in `07` "Measured"). Nothing blocks: the environments take 0.02 to 0.13 s and one application of the effective Hamiltonian 1 to 3.5 ms at χ = 24, but a state needs a few hundred VUMPS and L-BFGS iterations because of the gapless mode, each VUMPS iteration costing ~50 applications per site. Three things made the first series several times longer than needed, all fixed in `notebooks/cylinder/runs.jl`: converging with L-BFGS at every intermediate bond dimension (now only at the recorded ones, `groundstate(...; finish = false)` in between), expansions by a third of χ (now by half), and a gradient tolerance of 1e-6 to 1e-7 (1e-5 leaves an energy error ~1e-10). A fourth is the machine: sixteen runs at once on eight cores multiplied every time by 3 to 5.
+- For 1D runs prefer `bose_cylinder` at M = 0 to `wMPS.LL_D6_minimal` for the optimisation: same operator (1e-12), 7 levels instead of 45, 3.5 times faster per VUMPS iteration (the block-sparse contraction over one-dimensional levels dominates at small χ).
+
 ## Optimisation chain (suggested)
 1. Warm up at small χ.
 2. Repeat "short VUMPS (10–30 iterations) → `changebonds` with `OptimalExpand` → VUMPS" up to the target χ.

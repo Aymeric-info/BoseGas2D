@@ -2,6 +2,8 @@
 
 - Julia env: `wMPS/Manifest.toml` is not committed. On a new machine:
   `julia --project=wMPS -e 'using Pkg; Pkg.instantiate()'` (≈ 2 min the first time). Julia 1.13 here.
+  Same for `wMixedBasisMPS` and `notebooks` (three environments). `Pkg` reorders the keys of
+  `[sources]` in `Project.toml`: do not commit that noise.
 - Submodules are checked out on a detached HEAD after `git submodule update`: `git switch main`
   inside before committing (`/bump`).
 - First call of anything MPSKit is slow (compilation): ≈ 100 s for `wMPS/test/test_minimal.jl`.
@@ -18,6 +20,23 @@
 - Two Julia runs at once fight for the BLAS threads (timings ×4 to ×10): one heavy process at a
   time, and check `ps` for a stray run before timing anything.
 - A D6 state's continuum-H variance is infinite (s ∈ H¹ \ H²): never use it as an error estimate.
+- Julia literal trap: `2E1` and `2e1` are the number 20.0, not `2 * E1`. Write the product explicitly
+  when a variable is called `E1`, `e2`, … (cost one wrong "physics" test in step E6).
+- `SparseArrays` and `TensorKit` both export `permute`: `using SparseArrays: sparse`.
+- A random `InfiniteMPS` with charged virtual sectors at M = 0 (all sites neutral) is a sum of
+  disconnected states: energies and entropies are meaningless, with no error. Use `ky_space(n)`.
+- After `grow_modes`, call `seed_sectors` before optimising: otherwise the state converges to the
+  ground state *without* the new modes (no error, an energy 10 % too high).
+- `refine_x` conserves the energy only for the state with two sites per cell (`single_site = false`);
+  the projection on one site per cell changes it by up to a few per cent at coarse r.
+- Windows: `julia` is not on the PATH of the app's shell; `~/bin/julia` is a wrapper to the winget
+  install. Jobs started with `nohup … &` are found again by the pid they print (`runlib.jl`), not by
+  their command line. Notebooks run with the local `.venv` (uv, Python 3.13): `.venv/Scripts/python`.
+- Load on the user's PC (8 cores): at most 2–3 Julia processes and ~6–8 threads in total, the rest
+  queued one at a time (`notebooks/queue.sh`; `BLAS_THREADS` sets the threads of a run).
+  Sixteen runs at once made the machine unusable.
+- Wall time estimates: a gapless 1D run at χ = 32, r = 2 takes ~8 min with gradient tolerance 1e-5,
+  ten times more at 1e-7 for no gain in energy; r ≥ 5 from a random state does not finish.
 - Python on this Mac (python.org build) has no root certificates: scripts use certifi or
   `/etc/ssl/cert.pem` (see `.claude/skills/papers/scripts/arxiv.py`).
 - Semantic Scholar rate-limits anonymous calls (HTTP 429): retry later or set `S2_API_KEY`.

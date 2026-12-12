@@ -2,8 +2,8 @@
 
 ## Decisions pending with the supervisor (A. Tilloy)
 1. The target na² (or ln(L_y/a)): this, not c, defines the model.
-2. R1 or R1′ as the main mode. Recommendation: run both, since their gap measures the scale error.
-3. The U(1)-broken, K_y-conserving ansatz as the default.
+2. R1 or R1′ as the main mode. Recommendation: run both, since their gap measures the scale error. Measured since (`07`, "Measured"): at L_y = 2ξ and Δx = ξ/2 to ξ/4 the gap is 7 to 18 % of Ω, almost all of it the O(Δx) error of R1, while R1′ moves by 1e-4 between the same truncations. The code takes R1′ as the default of `BoseGas`; R1 remains the strict bound.
+3. The U(1)-broken, K_y-conserving ansatz as the default. Measured since: at L_y = 2ξ, M = 1 the K_y symmetry brings no gain yet (a dense MPS of χ = 16 has the energy of a K_y one of χ ≈ 22 for a similar time); its interest has to be re-measured at L_y ≥ 8ξ.
 4. The objective beyond the homogeneous ground state. Candidates, in order of unique value per cost:
    - excitations and dynamics resolved in K_y (`QuasiparticleAnsatz`, sector argument; no change to the MPO);
    - K_y-resolved entanglement spectrum;
@@ -15,12 +15,18 @@
 - **Where to match T.** The 5 Dec note recommends E = −2µ as the production default, with a first production point at Δx = ξ/2, L_y = 8ξ plus finite-size subtraction. The 8 Dec roadmap keeps κ → 0 and Δx = ξ/4, and makes κ² = µ ablation A2. These files follow 8 Dec; keep κ* as a parameter.
 - c_8 at na² = 1e-4, L_y = 8ξ: 3.97 (3 Dec) vs 3.98 (8 Dec, recomputed).
 - MPSKit version: the notes read v0.14.1, while wMPS pins 0.13 (`dense-blas`).
+- Exit test 6 of `03` ("1e-4 as soon as L_y ≥ 8Δx") does not hold as written: the mismatch between the plane and the cylinder is set by M (2e-4 at M = 4, 6e-5 at M = 8). `03` is corrected; nothing downstream used it.
+- `05` counted 46 444 monomials at M = 4 for the certificate; the code finds 46 462 distinct operator strings (180 522 monomials before merging). The difference, 18 = 2W, is unexplained and harmless.
+- M_max: `02` and `07` use M_max ≈ 0.09 L_y/a = e^{−γ}L_y/2πa, while the pole of c_M(a) is at H_M = ln(L_y/2πa), i.e. M + ½ ≈ M_max. `check_window` tests the exact condition.
 
 ## Never executed or conjectural
-- No MPS of the interacting 2D gas has been run. The only 2D MPS runs are those of the quadratic toy model (step T, gapped): they confirm the Gaussian entropies of the gapped modes at L_y = 4, M ≤ 2, nothing about the gapless phase mode. All other entanglement and χ estimates are Gaussian.
-- Compatibility of the slice-graded automaton with MPSKit's triangular `JordanMPOTensor` structure: executed for the quadratic toy model (multi-site cell, pass-through identities, K_y charges), read only for the quartic automaton.
-- The Δx³ error of R1′: verified by ED at N = 2, 3 only; the thermodynamic limit is a conjecture.
-- c_1D = 2π/(L_y ln(L_y/2πa)): derived two ways and verified to 1e-4, but not found in the literature.
+- MPS of the interacting 2D gas have now been run, at laptop scale only: L_y ≤ 4ξ, M ≤ 2, χ ≤ 64, Δx ≥ ξ/4 (`notebooks/cylinder.ipynb`, `runs/cylinder/runs.jsonl`). Everything about wider cylinders is still Gaussian: the entanglement budget of `04`, the χ needed at L_y ≥ 8ξ, the gain of the K_y blocks. What the runs do show: the entropy of a cut is 0.11 + (1/6) ln ξ_χ for all L_y ≤ 4ξ (the phase mode; the area-law term is not resolved), and at fixed χ the correlation length reached drops from 53ξ (M = 0) to 9ξ (M = 1, 2) at L_y = 1.5ξ.
+- Compatibility of the slice-graded automaton with MPSKit's triangular `JordanMPOTensor` structure: executed (`05`, `08`).
+- The Δx³ error of R1′: **verified** at the two-body level on the cylinder (ED against the Bethe ansatz: 5.8e-3, 7e-4, 9e-5, 1.2e-5 for r = 0..3, for M = 0 and 1), and consistent with the many-body 1D bench (1.15e-3 and 1.5e-4 at r = 2 and 3, ratio 7.6, one ratio only). Beyond that it is still a conjecture, in particular for the 2D many-body problem, where a three-body term induced by the regulator would show up.
+- c_1D = 2π/(L_y ln(L_y/2πa)): derived two ways and verified to 1e-4, but not found in the literature. Now also **verified** on energies by calculations that do not use it: two bosons in a long cylinder against the Bethe ansatz (to 1e-5 at Δx = ξ/8), and the many-body grand potential of a narrow cylinder against Yang–Yang (to 8e-4 at Δx = ξ/4, χ = 32, M = 0, 1, 2).
+- `refine_x` at M ≥ 1 (SWAP network or channel by channel) and a refinement that keeps one site per cell without projecting: not written. The path "refine at M = 0, then `grow_modes`" works but its x-refinement step loses a few per cent of energy before reoptimisation.
+- After `grow_modes` the optimisation is trapped in the sector without the new modes unless the bonds are seeded (`04`, `seed_sectors`). The same trap may exist in milder forms: a K_y sector that is absent from a bond between slices can only be opened by an expansion if a neighbouring bond already carries it. Random initial states with a wide charge range (`ky_space(4, 2, 1)`) have not shown it up to M = 2.
+- The optimisation is path dependent at the 1e-5 level at χ = 24 (two expansion schedules give Ω/A differing by 2.5e-5 at L_y = 2ξ, M = 1), well inside the entanglement error but above the Fock error (6e-7 at d_0 = 5, d_k = 3).
 - The gain of κ² = µ matching beyond Bogoliubov is an estimate (factor ~5–10, not the 40–80 seen at Gaussian level).
 
 ## To report upstream

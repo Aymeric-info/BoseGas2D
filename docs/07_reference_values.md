@@ -114,6 +114,82 @@ Cutoff dependence (**derived**, checked numerically by one code):
 - r → ∞ at fixed M: e(r) − e(∞) = W λ² β6 Δx + O(Δx²), with the same β6 = 0.17381 as the contact (ratio 1.00000 at r = 10). At r = ∞ and M = 0, e = −(b/6π)[(a² + b²)E(m) − 2a²K(m)], a² = µ − 2|λ|, b² = µ + 2|λ|, m = 1 − a²/b² (complete elliptic integrals).
 - Both cutoffs to infinity: e/L_y diverges as −(λ²/2π) ln Λ, i.e. µ² ln2/8π per doubling at the Bogoliubov point, the drift of `02`. At fixed r it converges in M (the log needs both cutoffs).
 
+## Measured (12 Dec 2026)
+Numbers produced by `wMixedBasisMPS`, to be reproduced by any later code. None of the targets above was changed. Sources: `runs/coupling/twobody.json`, `runs/coupling/runs.jsonl`, `runs/cylinder/runs.jsonl`, `runs/mpo/data.json`; figures in `notebooks/coupling.ipynb`, `mpo.ipynb`, `cylinder.ipynb`. µ = 1, a = 0.0173ξ, D6.
+
+**Two-body calculator** (**verified** against the tables above unless stated).
+- Contact matrix S (D6): eigenvalues 1.1548, 0.10292, 5.466e-4, 1.185e-7, the other five zero.
+- R1′ couplings of the sizing table (same rows): 2.445, 2.752, 2.596, 2.512, 2.469, 2.273. They stay within 0.05 of the first-order values at Δx = ξ/4 and 0.15 at ξ/2; R1 is 12 to 34 % larger.
+- Plane against cylinder (exit test 6 of `03`): relative mismatch of c_1D 2.2e-4 / 5.3e-4 at M = 4 and 5.7e-5 / 1.3e-4 at M = 8 (c = 1 / c = 4, η = ½).
+- Energy dependence: ρ6 = 0.0619 at first order in c (limit κ → 0), growing with the coupling: 0.065 at cΔx = 2, 0.074 at cΔx = 8 (**derived**, one code).
+- Matching at κ² = µ instead of κ → 0 moves the R1′ coupling from 2.596 to 2.620 at (L_y, M, r) = (4, 2, 2), and the quasi-1D grand potential ω_YY(µ, c_1D(κ))/L_y by +0.5 % at L_y = 1.5ξ and +1.1 % at L_y = 2ξ.
+
+**Two bosons in a cylinder of length 20ξ, L_y = 2ξ, µ = 0** (ED of the projected model against the Bethe ansatz in a box with hard walls at c_1D = 1.0787; **verified**, two codes). Relative error of the interaction shift E_2 − 2E_1:
+
+| Δx | 1 | 1/2 | 1/4 | 1/8 |
+|---|---|---|---|---|
+| R1′, M = 0 | 5.8e-3 | 7.6e-4 | 9.6e-5 | 1.2e-5 |
+| R1′, M = 1 | 5.9e-3 | 6.5e-4 | 8.3e-5 | – |
+| R1, M = 0 | 6.2e-2 | 2.8e-2 | 1.4e-2 | 6.7e-3 |
+| R1, M = 1 | 1.2e-1 | 6.8e-2 | 3.7e-2 | – |
+
+At Δx = ξ/2 the shift with R1′ is 0.053606, 0.053600, 0.053600, 0.053601 for M = 0..3 (Bethe 0.053565); at the fixed bare coupling of M = 0 it is 0.05361, 0.05053, 0.04950, 0.04900.
+
+**1D bench E1** (µ = 1, target c = 8, `LL_D6_minimal` optimised, `LL_D6` evaluated; relative error on ω, extrapolated linearly in 1/ξ_χ² over the two largest χ where there are two):
+
+| r | 2 | 3 | 4 |
+|---|---|---|---|
+| fixed c = 8 | 3.15e-2 (χ ≤ 32) | 1.56e-2 (χ = 16) | 7.9e-3 (χ = 16) |
+| c0(r) | 1.15e-3 (χ ≤ 64) | 1.5e-4 (χ ≤ 32) | ≤ 3.4e-4 (χ = 16, not converged in χ) |
+
+Ratios: 2.0 at fixed c, 7.6 at c0(r) between r = 2 and 3. The "expected error" row above (8e-4, 1e-4) is the right order of magnitude, 40 to 50 % low. Raw points at c0: r = 2: 1.400e-3, 1.196e-3, 1.158e-3 at χ = 16, 32, 64 (ξ_χ = 24, 57, 142 ξ); r = 3: 4.08e-4, 1.95e-4 at χ = 16, 32.
+
+**MPO** (**verified**): distinct strings per window 134, 1 939, 8 294, 22 151, 46 462 for M = 0..4; bond dimensions on the bonds of the cell [190, 186, 173] (M = 1), [352, 352, 334, 322, 301] (M = 2); minimal ranks [155, 157, 140] and [279, 291, 287, 277, 244]; states between slices by charge: 11 per K ∈ [−M, M] for each ΔN = ±1, 7 per Q ∈ [−2M, 2M] for each ΔN = 0, ±2; smallest kept / largest discarded relative singular value 3.4e-4 to 6e-4 / 7.5e-14 (D6), 3.8e-6 / 4.8e-12 (D8, M = 0); residual of the certificate ≤ 1.2e-13 for M ≤ 4 at r = 2.
+
+**Narrow cylinder E7** (L_y = 1.5ξ, Δx = ξ/4, d_0 = 6, d_k = 3, K_y, χ = 32; grand potential per unit length; Yang–Yang at c_1D = 1.5960: −0.329627, n L_y = 0.56417):
+
+| M | 0 | 1 | 2 |
+|---|---|---|---|
+| R1′: c | 2.238 | 2.992 | 3.431 |
+| R1′: E per length | −0.329398 | −0.329352 | −0.329364 |
+| ξ_χ / ξ | 53 | 9.1 | 8.9 |
+| bare coupling of M = 1 kept | −0.292720 | −0.329352 | −0.340972 |
+
+n L_y = 0.5637, 0.5637, 0.5638 with R1′. Not converged in χ for M ≥ 1 (entanglement error of order 2e-4).
+
+**Three recipes against the truncation, A1** (L_y = 2ξ, χ = 32, Ω/A; "fixed" keeps the R1′ coupling of (M, r) = (1, 1), c = 2.445; quasi-1D reference ω_YY(µ, c_1D)/L_y = −0.199290):
+
+| (M, r) | (1, 1) | (1, 2) | (2, 1) | (2, 2) |
+|---|---|---|---|---|
+| R1′ | −0.198930 | −0.199071 | −0.198936 | −0.199076 |
+| fixed | −0.198930 | −0.209766 | −0.207123 | −0.221398 |
+| R1 | −0.174517 | −0.185373 | −0.163895 | −0.178220 |
+| Bogoliubov of the projected model, R1′ | −0.19087 | −0.18957 | −0.19120 | −0.18970 |
+
+Every one of these states sits 2e-5 to 4e-4 above ω_YY(µ, c_1D(c; r, M, L_y))/L_y computed with the 1D coupling of its own bare coupling and truncation (**verified** for the 12 states): at L_y = 2ξ the gas is quasi-1D and the two-body calculator predicts the many-body energy to that accuracy, whatever the recipe.
+
+**Reference configuration** (L_y = 4ξ, M = 2, Δx = ξ/4, R1′: c = 2.596, d_0 = 6, d_k = 3, K_y, one seed):
+
+| χ | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|
+| Ω/A | −0.177958 | −0.178716 | −0.178989 | −0.179180 | −0.179230 |
+| n | 0.33018 | 0.33180 | 0.33247 | 0.33290 | 0.33300 |
+| ξ_χ / ξ | 2.9 | 4.4 | 5.5 | 8.6 | 12.5 |
+| S, cut between slices | 0.286 | 0.362 | 0.403 | 0.474 | 0.533 |
+| wall time (s, 4 threads, busy machine) | 501 | 841 | 1172 | 2400 | 3431 |
+
+Extrapolated in 1/ξ_χ²: Ω/A = −0.17928, n = 0.3331 (**estimate**: one truncation, no extrapolation in M, r or L_y). For comparison: Mora–Castin on the infinite plane −0.17619 and 0.3333; with the Bogoliubov finite-size term ΔFS = −0.0037 below, −0.1799; Bogoliubov of the projected model −0.17449 and 0.3251. At χ = 64: occupations per site 0.3264 (k = 0), 0.00288 (each of ±1), 0.00044 (each of ±2), i.e. 2.0 % of the density outside k = 0; P(K_A) = 0.99643, 1.64e-3 (each of ±1), 1.4e-4 (each of ±2); ⟨K_A²⟩ = 4.4e-3.
+
+**Entanglement** (**estimate** from the same runs): the entropy of the cut between slices follows S ≈ S_0 + (1/6) ln ξ_χ with S_0 ≈ 0.11 for all cylinders run (L_y = 1.5 to 4ξ, M = 1, 2), and M = 0 at L_y = 1.5ξ sits on the same line; the term 0.05 L_y/ξ of `04` is not resolved at L_y ≤ 4ξ.
+
+**Local dimensions** (L_y = 2ξ, M = 1, Δx = ξ/2, χ = 24): Ω/A − Ω/A(d_0 = 10, d_k = 5) = 3.2e-4, 5.9e-7, 2e-12 for (d_0, d_k) = (4, 2), (5, 3), (8, 4).
+
+**Shifted basis** (L_y = 2ξ, M = 1, Δx = ξ/2, fixed bare coupling, χ = 16; e_fl = −0.08861): at c = 0.2 (n L_y Δx = 2.6) and d_0 = 6, Ω/A + µ²/4c = −0.08800 with α frozen at α_GP = 1.581 and −0.08797 with α recentred on ⟨a⟩ (1.597); the unshifted basis with d_0 = 6 gives Ω/A = −0.98 instead of −1.338. At c = 0.1 (n L_y Δx = 5.1) and d_0 = 8, recentred (α = 2.244 against 2.236): −0.08836.
+
+**Path to a truncation** (L_y = 2ξ, target (M, r) = (2, 2), χ = 32, R1′ at every step): M = 0 at Δx = ξ/2 (χ = 16, Ω/A = −0.199173), refined in x (−0.199195 after optimisation), grown to M = 1 (χ = 24, −0.198964) and M = 2 (χ = 32, −0.198937), 7 minutes in all; direct optimisation −0.199076. Without `seed_sectors` after each growth: −0.18041 and −0.17611.
+
+**Cost** (one thread, quiet machine): one VUMPS iteration 0.21 s (M = 0, χ = 16), 0.55 s (M = 1, χ = 24, K_y), 2.5 s (same without symmetry), 0.81 s (M = 2, χ = 24); the same M = 0 problem with the 45 one-dimensional levels of `wMPS.LL_D6_minimal` costs 0.75 s. Building the certified MPO: 0.1, 0.9, 4.5, 21 s for M = 1..4.
+
 ## 2D equation of state at T = 0
 - Fixed µ (Mora–Castin), with ε_µ = 1/ln[8/(µa²e^{2γ+1})] (0.124 at na² = 1e-4) and I ≈ 1.0005:
   Ω/A = −(µ²/16π)[1/ε_µ + ½ + (8I/π)ε_µ],  n = (µ/8π)[1/ε_µ + (8I/π)ε_µ + (4I/π)ε_µ²].

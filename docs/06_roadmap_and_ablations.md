@@ -17,6 +17,27 @@ Each step has its own exact reference. E1 needs no new code and should come firs
 | E9 | refine_x and grow_M (`04`), recalibrating at every step | energy conserved by the embeddings (fixed c, before reoptimisation); with R1, optimal energy decreases monotonically in r |
 | E10 | Production: loops (a, L_y) → M → r → χ | comparisons C6–C8 |
 
+## Status (12 Dec 2026)
+Code in `wMixedBasisMPS` (tests in `test/test_<theme>.jl`, 364 assertions, 10 to 15 min), studies in `notebooks/` (`coupling.ipynb`, `mpo.ipynb`, `cylinder.ipynb`), numbers in `07` under "Measured". Laptop scale only: L_y ≤ 4ξ, M ≤ 2, χ ≤ 64.
+
+| step | status | evidence |
+|---|---|---|
+| E0 | done | `BoseGas`, `check_window`, `recalibrate`; `test_params.jl` |
+| E1 | done for r = 2, 3 (4 at χ ≤ 32); r = 5 not reached | error at c0(r), extrapolated in 1/ξ_χ²: 1.15e-3 (r = 2), 1.5e-4 (r = 3), ratio 7.6; at fixed c = 8: 3.15 %, 1.55 %, 0.79 %, ratios 2.0. `notebooks/coupling.ipynb` §4 |
+| E2 | done; exit test 6 reformulated (`03`) | `test_twobody.jl`: tests 1–5 to the digits of `07` |
+| E3 | done | `test_terms.jl`: counts, hermiticity, M = 0 ≡ `LL_terms(c/L_y)`, coherent state against the continuum functional |
+| E4 | done | `test_automaton.jl`: 45 + 128M for M = 0..4, minimal [155, 157, 140], residual ≤ 1.2e-13 |
+| E5 | done | `test_hamiltonian.jl`: (i) 1e-12, (ii) 1e-12, (iii) 1e-12 for M = 0, 1, 2 and N = 2, 3; plus term-by-term evaluation and the twist identity |
+| E6 | done | `test_twoparticles.jl`: DMRG = ED to 1e-8; interaction shift = Bethe ansatz at c_1D to 7e-4 (Δx = ξ/2), 9e-5 (ξ/4), 1.2e-5 (ξ/8), independent of M to 1e-5 with R1′ |
+| E7 | done for M = 0..2 | Ω per unit length within 1.4e-4 of each other for M = 0, 1, 2 and 8e-4 above Yang–Yang at χ = 32; with the bare coupling of M = 1 kept: 11 % above (M = 0), 3.5 % below (M = 2). `notebooks/cylinder.ipynb` §1 |
+| E8 | done (two weak-coupling points, χ ≤ 16) | `test_shifted.jl`: GP identity to 1e-11; Ω/A + µ²/4c = −0.0880 (c = 0.2) and −0.0884 (c = 0.1) against e_fl = −0.0886, with d_0 = 6 and 8, where the unshifted basis at d_0 = 6 fails. `cylinder.ipynb` §5 |
+| E9 | grow_M done; refine_x at M = 0 only | `test_transitions.jl`: energy conserved to 1e-11 (grow) and 1e-10 (refine, two-site cell; 1e-13 measured). The path M = 0 → refine_x → grow, recalibrated at each step, works once the new K_y sectors are seeded (`seed_sectors`, `04`); with R1′ there is no monotony in r to test. The M ≥ 1 circuit (SWAP network) is not written |
+| E10 | first points only | A1 at L_y = 2ξ on four truncations; reference configuration L_y = 4ξ, M = 2, Δx = ξ/4 up to χ = 64: Ω/A = −0.17928 extrapolated in 1/ξ_χ², 0.35 % from Mora–Castin plus the finite-size term. No extrapolation in M or L_y: needs a compute node |
+
+Ablations run: A1 (the three recipes, `cylinder.ipynb` §2), A5 (shifted basis), A6 (d_0, d_k), A7 (K_y against no symmetry, one point), A10 (climb against direct, one point). Not run: A2, A3, A4, A8, A9, A11–A13.
+
+What changed with respect to the plan: the MPO levels given to MPSKit are the slice grades (`05`); R1′ is the default recipe of `BoseGas`; the certificate of the MPO is relative to the largest coefficient of the same degree; `refine_x` returns by default a state with one site per cell, which is a projection (`04`).
+
 Step T is not on the critical path of the physics (no contact, no coupling to calibrate): it de-risks E5 before any quartic term exists. It leaves E5 with the quartic MPO only: tests (i) and (ii) of E5 have their quadratic analogues in `wMixedBasisMPS/test/test_mpo.jl`, and `jordan_mpo` is the builder E4 will feed.
 
 ## Pitfalls worth knowing in advance

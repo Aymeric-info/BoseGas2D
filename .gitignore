@@ -4,8 +4,9 @@
 # Julia
 Manifest.toml
 
-# Jupyter
+# Jupyter and the local Python environment that executes the notebooks
 .ipynb_checkpoints/
+.venv/
 
 # Claude Code: per-machine settings (the rest of .claude/ is committed)
 .claude/settings.local.json
@@ -15,3 +16,4 @@ runs/**/*.h5
 runs/**/*.jld2
 runs/**/*.jls
 runs/**/*.bin
+runs/logs/

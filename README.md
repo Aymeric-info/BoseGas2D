@@ -17,7 +17,7 @@ Workspace for computing the ground state of the 2D Bose gas with contact repulsi
 | folder | algorithm | repository | status |
 |---|---|---|---|
 | `wMPS/` | 1D wavelet MPS (Lieb-Liniger), base for the mixed basis | [mollykaplan/wMPS](https://github.com/mollykaplan/wMPS) | external, used as is |
-| `wMixedBasisMPS/` | mixed basis MPS: wavelets in x, plane waves in y, on a cylinder | [Aymeric-info/wMixedBasisMPS](https://github.com/Aymeric-info/wMixedBasisMPS) | started |
+| `wMixedBasisMPS/` | mixed basis MPS: wavelets in x, plane waves in y, on a cylinder | [Aymeric-info/wMixedBasisMPS](https://github.com/Aymeric-info/wMixedBasisMPS) | roadmap E0–E9 implemented and tested; first runs of the interacting gas |
 | `wPEPS/` | PEPS | [Aymeric-info/wPEPS](https://github.com/Aymeric-info/wPEPS) | started |
 
 Start with [`docs/00_README.md`](docs/00_README.md): it gives the goal, the three rules that shape the code, and the role of each note.
