@@ -45,3 +45,9 @@
 - Python on this Mac (python.org build) has no root certificates: scripts use certifi or
   `/etc/ssl/cert.pem` (see `.claude/skills/papers/scripts/arxiv.py`).
 - Semantic Scholar rate-limits anonymous calls (HTTP 429): retry later or set `S2_API_KEY`.
+- wPEPS: a real tensor with PEPSKit's `RotateReflect` symmetry is reflection positive and cannot leave
+  the mean-field energy for a condensate (no error, a converged −1 for hard-core bosons): use
+  `C4vSymmetry(D)` (twisted), contracted with `environment(...; alg = :generic)`.
+- wPEPS: a generic CTMRG started from a random real environment can converge to a wrong fixed point
+  (energy off by factors, `converged = true`): let `environment` start from the identity (no `env0`),
+  and read `info.energy_2χ` / `info.reliable` of `groundstate`.

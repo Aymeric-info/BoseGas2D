@@ -34,6 +34,19 @@
 - The optimisation is path dependent at the 1e-5 level at χ = 24 (two expansion schedules give Ω/A differing by 2.5e-5 at L_y = 2ξ, M = 1), well inside the entanglement error but above the Fock error (6e-7 at d_0 = 5, d_k = 3).
 - The gain of κ² = µ matching beyond Bogoliubov is an estimate (factor ~5–10, not the 40–80 seen at Gaussian level).
 
+## The wPEPS track
+The package `wPEPS` (D6⊗D6 iPEPS on the plane, on-site "localised" regulator) now exists, from the design note `PEPS ondelettes gaz de Bose 2D.md` (outside the repo, not part of `docs/`). Its physics layer (two-body calibration, H_r and H2, exact references, ED on a torus) is tested against exact values; its PEPS layer finds ground states at D = 2 (`wPEPS/README.md`, runs `wPEPS-E2` of the ledger). What the implementation found against the design note:
+- **The best product state is not Gross–Pitaevskii** (**verified**: closed form, brute-force minimisation and the D = 1 optimiser). On-site squeezing renormalises c to c/(1 + c/2K₀), and the energy lies below −µ²/4c by µ²/8K₀ = 0.0237µ² whatever c. The note's "D = 1 gives GP" holds for coherent states only; the D = 1 reference is `product_minimum`.
+- **A real tensor with PEPSKit's C4v symmetry cannot describe a condensate** (**derived**, and **verified** numerically on random states and on hard-core bosons). Such a state is reflection positive: ⟨X₀X₁⟩ ≥ 0 and ⟨P₀P₁⟩ ≤ 0 for X = a + a⁺, P = i(a⁺ − a), so hard-core bosons at µ = 0 stay at the mean-field energy −1 at every D, and H2 and the gas are out of reach. The note's ansatz (real, `RotateReflect`, `C4vCTMRG`) is therefore replaced by a C4v symmetry acting with signs (+1, −1, +1, …) on the virtual indices, equivalent to a complex tensor symmetric under reflections; `C4vCTMRG` no longer applies.
+- **D8 two-body constant**: C(∞) = −0.824819 for the Galerkin regulator, not −0.646436: the Python oracle `twobody_2d.py` cuts a direction of the Gram matrix of eigenvalue 3e-13 (**verified** by a κ² extrapolation; the D6 values are unaffected).
+- Minor: `ir_gap_energy_out.txt` at ξ_D = 50 (1.469e-7, not 1.486e-7); the Mora–Castin lattice paper is arXiv:0901.2943; the note's statement that QR-CTMRG needs C4v is outdated (arXiv:2607.15158).
+
+Open on this track:
+- **The gradient of the twisted states.** PEPSKit's reverse-mode gradient through the generic CTMRG does not finish compiling on the desktop, so the optimisation uses finite differences over the invariant coordinates: minutes at D = 2, about 10 s per gradient at D = 3 for d = 2. A C4v CTMRG for the signed symmetry (corner symmetric for an indefinite metric) with the fixed-point gradient is the missing piece for D ≥ 3; whether to write it is to be decided.
+- First numbers (**estimate**, D = 2, χ = 8): hard-core bosons e = −1.095317 (Monte Carlo −1.097648), |⟨a⟩|² = 0.2056, stable to 4e-8 up to χ = 32; H2 at Δ = ξ/2, d = 4: e = −0.06774 against the exact −0.069069 (97 % of the correlation energy), ξ_D ≈ 2.9 sites, not converged in 200 steps and moving by −1.0e-4 from χ = 8 to 16. The law δe ≈ 0.019 µ²(ξ/ξ_D)³ cannot be tested at such short ξ_D.
+- A generic CTMRG started from a random real environment can stall or converge to an environment that describes nothing (H2 optimum at χ = 8: energies from −0.62 to +0.02 with a convergence error of 1e-10); `environment` therefore starts from the identity between the two layers, which gave the right value in every case tried. The twisted family also contains non-injective states where a real environment gives unphysical numbers without failing (reported by `imbalance`, not rejected during the line search); the correlation length is not converged in χ at χ ≤ 32; several minima lie within 3e-5 for hard-core bosons; the signature of the bond signs is a free choice from D = 4 on.
+- The Galerkin regulator exists in the two-body calculator only; steps É3 (interacting gas) to É6 of the note have not been run.
+
 ## To report upstream
 - `InfiniteMPOHamiltonian(Ws::Vector{<:Matrix})` in the `dense-blas` fork fails for multi-site cells (`08`, "Executed on the toy model"). We work around it in `wMixedBasisMPS.jordan_mpo`; the fix in the fork is one line (skip a number entry while both of its levels are unknown).
 
@@ -46,7 +59,6 @@ The prototypes cited by the notes (`twobody.py`, `automaton.py`, `mpo_rank.py`, 
 - Tan contact C/A = c²⟨ψ†²ψ²⟩ = 2π ∂(Ω/A)/∂ln a, the anomalous pressure relation, subtraction of the Bogoliubov finite-size term, and Luttinger K from g1.
 - The three-body term induced by the regulator (ED protocol at N = 3); the two-site variance for uniform MPS.
 - B-splines instead of D6 (β = 0.108 vs 0.174, a 1.6× gain on the contact error): off-topic, since the project is about wavelets.
-- The wPEPS track (D6⊗D6 iPEPS with an on-site "localised" regulator): a separate exploration, not part of this code.
 
 ## Discarded (no need to revisit)
 - Wavelets in both directions with a snake MPS: MPO rank doubles and K_y is lost.
