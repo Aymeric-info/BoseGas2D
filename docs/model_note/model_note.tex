@@ -1,0 +1,211 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.5ex plus 0.4ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus 0.3ex}{0.4ex}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\cM}{c_M}
+\newcommand{\crM}{c_{r,M}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries The two-dimensional Bose gas on a cylinder:\\[2pt] the model and its renormalisation}\\[6pt]
+{Aymeric Tourret \quad\textperiodcentered\quad 15 December 2026}
+\end{center}
+
+\begin{center}
+\fbox{\begin{minipage}{0.96\textwidth}
+\textbf{The argument in brief}
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Goal.} The ground-state energy of the dilute 2D Bose gas with contact repulsion, on an infinite cylinder, computed with wavelets along $x$~\cite{KT} and plane waves along $y$~\cite{Motruk}.
+\item \textbf{The difficulty.} In 2D the contact coupling $c$ has no dimension, and the scattering of two particles depends logarithmically on the short-distance cutoff. At fixed $c$, refining the discretisation makes the effective interaction weaker and weaker: the energies drift without limit and measure the cutoff, not the gas (\S1).
+\item \textbf{The physical parameter is the scattering length $a$.} All short-range repulsive interactions with the same $a$ give the same dilute gas, whose energy is known. This universal gas is the target. A contact interaction describes it only with a resolution between $a$ and the healing length $\xi$; the gas is dilute, $a\ll\xi$, so this window is wide (\S1).
+\item \textbf{The model.} For each discretisation (resolution $\Delta x$ along $x$, $M$ transverse modes), the Hamiltonian is projected onto the basis. The result is a positive Hamiltonian, without bound states, whose MPS energies are variational (\S2).
+\item \textbf{Renormalisation.} The two-body problem of the projected Hamiltonian is exactly solvable. For each discretisation, $c$ is chosen so that two particles scatter exactly as in the gas of scattering length $a$. Nothing else needs adjusting (\S3).
+\item \textbf{What it gives.} The transverse cutoff reproduces the usual 2D running of $c$. The finite resolution adds an $O(\Delta x)$ correction, which also explains the $O(\Delta x)$ error of the 1D wavelet results at fixed $c$. Every discretisation then describes the same gas, and the continuum energy is the plateau reached as the discretisation is refined (\S4).
+\item \textbf{Limits.} The two cutoffs cannot both be removed at fixed $a$, and a few small regulator effects remain (\S5).
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+%=====================================================================
+\section{The problem: the 2D contact gas at fixed $c$}
+
+Units $\hbar=2m=1$ and $\mu=1$, so that the healing length is $\xi=\mu^{-1/2}=1$. The Hamiltonian is
+\begin{equation}
+H=\int\dd^2x\,\bigl[\nabla\psi^\dagger\!\cdot\nabla\psi+c\,\psi^\dagger\psi^\dagger\psi\psi-\mu\,\psi^\dagger\psi\bigr],
+\label{eq:H}
+\end{equation}
+that is, a two-body potential $2c\,\delta(\mathbf x_1-\mathbf x_2)$. In $d$ dimensions $[c]=L^{d-2}$, so in 2D $c$ is a pure number. Mean field gives $\Omega/A=-\mu^2/4c$ and introduces no length besides $\xi$.
+
+\subsection{Two-body scattering}
+Two particles at zero total momentum have the relative Hamiltonian $H_0+V$, with $H_0=-2\nabla^2$ and $V=2c\,\delta(\mathbf x)$. Their scattering is described by the $T$-matrix: the amplitude of the pair at energy $E$, summed over repeated collisions,
+\begin{equation}
+T(E)=V+VG_0V+VG_0VG_0V+\dots,\qquad G_0=(E-H_0)^{-1}.
+\label{eq:LS}
+\end{equation}
+For a contact, $T$ is a single function of $E$. Its first term, the Born value $2c$, gives the mean field ($e=Tn^2/2$). In the dilute gas the energy depends on the interaction only through $T$ at energies of order $\mu$. We write $E=-2\kappa^2$, below threshold, where $T$ is real. With a momentum cutoff $\Lambda\gg\kappa$ the series is geometric, and
+\begin{equation}
+\frac1T=\frac1{2c}+\frac1{4\pi}\ln\frac\Lambda\kappa .
+\label{eq:Tcut}
+\end{equation}
+The logarithm is the 2D problem: each order of the series grows with the cutoff. A short-range interaction is instead characterised by its 2D scattering length $a$, defined by the zero-energy relative wave function $\propto\ln(r/a)$ outside the range (hard disks of radius $R$ have $a=R$). Matching this wave function to the free solution gives the general low-energy form
+\begin{equation}
+\frac1T=\frac1{4\pi}\ln\frac{2e^{-\gamma}}{\kappa a},
+\label{eq:Ta}
+\end{equation}
+with $\gamma$ Euler's constant. Eqs.~\eqref{eq:Tcut} and~\eqref{eq:Ta} have the same dependence on $\kappa$, so they coincide at all low energies if and only if
+\begin{equation}
+c(\Lambda)=\frac{2\pi}{\ln\bigl(2e^{-\gamma}/\Lambda a\bigr)}.
+\label{eq:run}
+\end{equation}
+This is the running coupling: the bare $c$ that gives the cutoff contact the scattering of a gas of scattering length $a$.
+
+\subsection{Consequences}
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{At fixed $c$ there is no continuum limit.} By~\eqref{eq:run}, $a=(2e^{-\gamma}/\Lambda)\,e^{-2\pi/c}\to0$ as $\Lambda\to\infty$: the limit is the free Bose gas, whose grand potential at $\mu>0$ is $-\infty$ (the same mechanism as the triviality of $\lambda\phi^4_4$). The many-body problem shows it directly. Bogoliubov theory with the same cutoff gives
+\begin{equation}
+\frac\Omega A=-\frac{\mu^2}{4c}-\frac{\mu^2}{16\pi}\Bigl[\ln\frac{2\Lambda^2}{\mu}-\frac12\Bigr]:
+\label{eq:bogc}
+\end{equation}
+the mean field, plus the zero-point energy of the phonons, which diverges logarithmically. At fixed $c$, $\Omega$ drops by $\mu^2\ln2/8\pi\approx0.028\,\mu^2$ per doubling of the cutoff, about 16\,\% of $\Omega$ in our regime. Each number is a correct energy of a regulated Hamiltonian, but the sequence measures the cutoff, not the gas.
+
+\item \textbf{At fixed $a$ the cutoff drops out.} With $c(\Lambda)$ from~\eqref{eq:run}, the two logarithms of~\eqref{eq:bogc} cancel:
+\begin{equation}
+\frac\Omega A=-\frac{\mu^2}{16\pi}\Bigl[\ln\frac{8e^{-2\gamma}}{\mu a^2}-\frac12\Bigr].
+\label{eq:boga}
+\end{equation}
+These are exactly the first two orders of the expansion of Mora and Castin~\cite{MC}. More generally, for any positive short-range potential the energy of the dilute gas depends only on $na^2$~\cite{LY,FGJMO}, and diffusion Monte Carlo agrees with the expansions within 2--3\,\% at $na^2\le10^{-4}$~\cite{Pilati}. For example, $na^2=10^{-4}$ corresponds to $a=0.0173\,\xi$ and $\Omega/A=-0.1761\,\mu^2$. \emph{This universal dilute gas is the target}, first on the cylinder, then for $L_y\to\infty$.
+
+\item \textbf{The theory lives in a window.} Eq.~\eqref{eq:run} has a pole at $\Lambda a=2e^{-\gamma}\approx1.1$, where $c\to\infty$: a repulsive interaction of range $1/\Lambda$ cannot have a scattering length much larger than its range. Beyond the pole $c<0$, and the zero-range limit at fixed $a$ is the 2D point interaction~\cite{Albeverio}, which has a bound state at $-8e^{-2\gamma}/a^2$ and $N$-body droplets~\cite{HammerSon}: not the repulsive gas. The contact gas is therefore an effective theory, valid for a regulator length $\ell\sim1/\Lambda$ with $a\ll\ell\ll\xi$. This window exists because the gas is dilute: $a/\xi=0.017$ at $na^2=10^{-4}$.
+
+\item \textbf{Nothing else needs renormalising.} The theory is non-relativistic, so $\mu$ and the mass do not run, and a three-body contact has dimension $L^2$ in 2D: it is irrelevant. A single two-body condition fixes the theory.
+\end{enumerate}
+
+%=====================================================================
+\section{The regulated Hamiltonian on the cylinder}
+
+The cylinder has circumference $L_y$. The field is expanded on D6 Daubechies scaling functions along $x$ and plane waves along $y$:
+\begin{equation}
+\psi(x,y)=\sum_{n\in\mathbb Z}\sum_{|k|\le M}s^r_n(x)\,e_k(y)\,a_{n,k},\qquad s^r_n(x)=2^{r/2}s(2^rx-n),\qquad e_k(y)=\frac{e^{2\pi iky/L_y}}{\sqrt{L_y}}.
+\label{eq:basis}
+\end{equation}
+The two cutoffs are $\Lambda_x=\pi/\Delta x$ with $\Delta x=2^{-r}$, and $\Lambda_y=2\pi(M+\frac12)/L_y$. The regulated Hamiltonian $H_{r,M}(c)$ is~\eqref{eq:H} with $\psi$ replaced by its projection onto this basis:
+\begin{equation}
+H_{r,M}=\sum_{k}\sum_{n,m}\bigl[2^{2r}K_{m-n}+(k_y^2-\mu)\delta_{nm}\bigr]a^\dagger_{n,k}a_{m,k}
++\frac{2^rc}{L_y}\sum_n\sum_{\alpha\beta\delta}\Gamma^4_{\alpha\beta\delta}\!\!\sum_{k_1+k_2=k_3+k_4}\!\! a^\dagger_{n,k_1}a^\dagger_{n+\alpha,k_2}a_{n+\beta,k_3}a_{n+\delta,k_4},
+\label{eq:Hrm}
+\end{equation}
+with $k_y=2\pi k/L_y$, and $K$ and $\Gamma^4$ the kinetic and contact coefficients of the scaling functions~\cite{KT}. Transverse momentum is conserved without modulo: this is a projection, not a lattice. At $M=0$ it is exactly the wavelet Lieb--Liniger model of~\cite{KT}, at coupling $c/L_y$. For any $0<c<\infty$:
+\begin{itemize}
+\item \textbf{It is positive.} The interaction is $c\int B^\dagger B$ with $B=(P\psi)^2$. There is no bound state at any particle number, and the energy increases with $c$.
+\item \textbf{It is variational.} The bases are nested ($V_r\subset V_{r+1}$, and more modes at larger $M$), so at fixed $c$ the ground-state energy decreases as $r$ or $M$ grows, and every MPS energy is an upper bound.
+\item \textbf{One cutoff is enough to make it finite.} At fixed $M$ and $\Delta x\to0$ it is a 1D gas with $2M+1$ components, and in 1D the contact is harmless. The logarithm of \S1 appears only when both cutoffs are removed, so $c$ must depend on both.
+\end{itemize}
+
+%=====================================================================
+\section{Renormalisation: $a$ in, $c$ out}
+
+The condition: two particles in $H_{r,M}(c)$ must scatter at low energy as two particles of the gas of scattering length $a$ on the same cylinder. On a cylinder the natural low-energy quantity is the effective 1D coupling $c_{1D}$. Below the first transverse excitation, a pair stays in the transverse ground state and scatters as a 1D pair with contact $2c_{1D}\,\delta(x)$. At Born level the 2D contact averaged over the circumference gives $c_{1D}=c/L_y$; the 2D logarithm corrects this.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_coupling.pdf}
+\caption{Bare coupling for $a=0.0173\,\xi$ ($na^2=10^{-4}$) and $L_y=2\xi$. (a) Against the number of transverse modes $M$, at $\Delta x=\xi/4$: $\cM$ (Eq.~\ref{eq:cM}) diverges at its pole, while the exact $\crM$ (Eq.~\ref{eq:exact}) stays finite, because the finite resolution also regularises; the first-order formula~\eqref{eq:beta} fails once $\Delta x\Lambda_y\gtrsim1$. (b) Against the resolution $r$, at $M=1$: $\crM$ tends to $\cM$ as $\Delta x\to0$. Shaded: the window used in practice.}
+\label{fig:c}
+\end{figure}
+
+\subsection{The gas of scattering length $a$ on the cylinder}
+The same calculation as~\eqref{eq:Ta}, with the integral over transverse momenta replaced by the sum over $k_y=2\pi k/L_y$, gives the quasi-1D coupling of a narrow cylinder of gas:
+\begin{equation}
+\frac1{c_{1D}L_y}=\frac1{2\pi}\ln\frac{L_y}{2\pi a}.
+\label{eq:c1d}
+\end{equation}
+The 2D logarithm now runs from $a$ to the circumference.
+
+\subsection{The regulated model at continuous $x$}
+For $\Delta x\to0$, the pair in the channel $k=0$ can make virtual transitions to the closed channels $(k,-k)$, $0<|k|\le M$. Each pair of channels $\pm k$ screens the contact by $1/2\pi|k|$:
+\begin{equation}
+\frac1{c_{1D}L_y}=\frac1c+\frac{H_M}{2\pi},\qquad H_M=\sum_{j=1}^M\frac1j .
+\label{eq:chan}
+\end{equation}
+Equating~\eqref{eq:chan} and~\eqref{eq:c1d} gives the coupling at continuous $x$:
+\begin{equation}
+\cM(a)=\frac{2\pi}{\ln(L_y/2\pi a)-H_M}.
+\label{eq:cM}
+\end{equation}
+Since $H_M\simeq\ln(M+\frac12)+\gamma$, this is $\cM\simeq2\pi/\ln(e^{-\gamma}/\Lambda_ya)$: the running coupling~\eqref{eq:run} of the plane, with the transverse cutoff $\Lambda_y$. The matching holds not only at threshold but at all energies well below $\Lambda_y^2$. Its pole, $\Lambda_ya\approx e^{-\gamma}$, is at $M\approx10$ for $L_y=2\xi$ and $na^2=10^{-4}$: far above the $M\approx L_y/2\xi$ needed to resolve the gas (Fig.~\ref{fig:c}a).
+
+\subsection{Finite resolution $\Delta x$}
+Along $x$, the pair propagator is built from the band $\epsilon(q)$ of the scaling functions instead of $q^2$. This band is stiffer, $\epsilon(q)\ge q^2$ (the Bloch function of the scaling functions mixes the momenta $q+2\pi m/\Delta x$), and it stops at $\pi/\Delta x$. Each of the $2M+1$ channels therefore screens a little less, and to first order
+\begin{equation}
+\frac1{c_{1D}L_y}=\frac1c+\frac{H_M}{2\pi}-\beta\,(2M+1)\frac{\Delta x}{L_y},\qquad
+\beta=\frac1{\pi^2}+\frac1\pi\int_0^\pi\Bigl[\frac1{q^2}-\frac1{\epsilon(q)}\Bigr]\dd q\;\ge\;\frac1{\pi^2},
+\label{eq:beta}
+\end{equation}
+with $\epsilon$ in units $\Delta x=1$; $\beta=0.174$ for D6 and $0.130$ for D8. At fixed $c$ the regulated contact is too strong, so $c$ must be lowered. A better basis lowers $\beta$ but cannot remove the effect.
+
+\emph{The 1D case.} At $M=0$, \eqref{eq:beta} says that the wavelet Lieb--Liniger model at bare coupling $c$ behaves as the continuum model at $c_{\rm eff}\approx c+\beta c^2\Delta x$. This explains, with no free parameter, the $O(\Delta x)$ error of~\cite{KT} at fixed $c$. For $c=8$ it predicts $3.0,\,1.5,\,0.76\,\%$ at $r=2,3,4$, against the observed $3.15,\,1.56,\,0.79\,\%$; recalibrating $c$ brings the error down to $1.2\times10^{-3}$ and $1.5\times10^{-4}$ at $r=2,3$.
+
+\textbf{Exact matching.} In practice $\Delta x\Lambda_y\approx1$, where the expansion~\eqref{eq:beta} is not accurate. But the projected contact only couples the nine relative offsets of overlapping scaling functions, so the two-body problem of $H_{r,M}$ reduces to a $9\times9$ linear system, and $c_{1D}(c;r,M,L_y)$ is computed exactly. It increases with $c$, up to a finite hard-core value. The condition
+\begin{equation}
+c_{1D}(c;r,M,L_y)=c_{1D}(a)\quad\text{of~\eqref{eq:c1d}}
+\label{eq:exact}
+\end{equation}
+therefore has a unique solution $\crM(a)$, as long as the regulator stays below the pole. It tends to $\cM(a)$ as $\Delta x\to0$ (Fig.~\ref{fig:c}b). At our resolutions, $\cM$ exceeds $\crM$ by 12 to 34\,\%.
+
+
+%=====================================================================
+\section{The model, and in what sense it is well defined}
+
+\begin{center}
+\fbox{\begin{minipage}{0.96\textwidth}
+\textbf{Definition.} \emph{Inputs:} $\mu$, the scattering length $a$, the circumference $L_y$. \emph{Regulator:} $(r,M)$ in the window $a\ll\Delta x\le\xi/4$, $M\gtrsim L_y/2\xi$, below the pole. \emph{Hamiltonian:} $H_{r,M}(c)$ of~\eqref{eq:Hrm} with $c=\crM(a)$ from~\eqref{eq:exact}. \emph{Output:} the grand potential density $\omega_{r,M}$ of its ground state, and its density $n$. The MPS truncations approximate this ground state and are not part of the model. \emph{Continuum:} $\omega(\mu,a,L_y)$ is the plateau of $\omega_{r,M}$ in the window. \emph{Plane:} $L_y\to\infty$, with the leading finite-size term given by the zero-point energy of the phonons on the circle, $-\zeta(3)c_s/2\pi L_y^3$ ($c_s=\sqrt{2\mu}$).
+\end{minipage}}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Why it is a model.} Each member is a positive Hamiltonian with variational energies, and its $c$ is fixed by $a$ alone, through one exact two-body condition recomputed at every $(r,M,L_y)$. Since nothing else runs, the regulator enters only through corrections that vanish as $\ell/\xi\to0$, not through new parameters.
+\item \textbf{What is conjectured.} That $\omega_{r,M}$ reaches a regulator-independent plateau. First MPS results support it: at $L_y=2\xi$, $\Omega/A$ varies by $1.5\times10^{-4}$ over $r,M\in\{1,2\}$ with $c=\crM(a)$, and by $2.2\times10^{-2}$ at fixed $c$.
+\item \textbf{What is not claimed.} The two cutoffs cannot both be removed at fixed $a$: the pole requires $a\min(\Lambda_x,\Lambda_y)$ to stay of order one or less. One alone can (Fig.~\ref{fig:c}). In practice we keep $\Delta x\ge3.3a$, i.e.\ $r\le4$ at $na^2=10^{-4}$. Also, the exact matching gives no variational bound across truncations. The coupling at continuous $x$ does: at fixed $c=\cM(a)$ the energies decrease monotonically with $r$, and lie above those of the exact matching.
+\end{itemize}
+
+%=====================================================================
+\section{Limits of the regulator and open points}
+\begin{itemize}
+\item \textbf{Galilean defect of the transverse cutoff.} A pair of total transverse momentum $Q$ (in units of $2\pi/L_y$) has only $2M+1-|Q|$ internal states, so it sees the smaller cutoff $M-|Q|/2$. With a single coupling its scattering length is too large: at $M=2$, $a_Q/a=1.26$ for $Q=\pm1$ and $1.65$ for $Q=\pm2$, and the defect vanishes only as $1/M$. It enters through scattering between the condensate and the 2\,\% of the density outside $k=0$ (at $L_y=4\xi$). Our energies change by at most $3\times10^{-4}$ from $M=2$ to $3$; a pair-dependent coupling would remove it.
+\item \textbf{Energy dependence.} The matching is made at zero energy. Making it at the energy scale $\mu$ instead moves $\Omega/A$ by $6.4\times10^{-4}$ at $L_y=2\xi$.
+\item \textbf{Many-body resolution error.} At $L_y=2\xi$, $\Omega/A$ moves by about $10^{-4}$ per halving of $\Delta x$, more slowly than the two-body energies ($\propto\Delta x^3$). Its origin is open.
+\item \textbf{Open choices:} the target $na^2$, and which coupling ($\crM$, or $\cM$ for bounds) to use as the main mode.
+\end{itemize}
+
+\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{KT} M.~Kaplan, A.~Tilloy, \emph{Wavelet matrix product states for quantum fields}, arXiv:2606.23823.
+\bibitem{Motruk} J.~Motruk, M.~P.~Zaletel, R.~S.~K.~Mong, F.~Pollmann, Phys.\ Rev.\ B \textbf{93}, 155139 (2016), arXiv:1512.03318.
+\bibitem{MC} C.~Mora, Y.~Castin, Phys.\ Rev.\ Lett.\ \textbf{102}, 180404 (2009), arXiv:0901.2943.
+\bibitem{LY} E.~H.~Lieb, J.~Yngvason, \emph{The ground state energy of a dilute two-dimensional Bose gas}, J.\ Stat.\ Phys.\ \textbf{103}, 509 (2001), arXiv:math-ph/0002014.
+\bibitem{FGJMO} S.~Fournais, T.~Girardot, L.~Junge, L.~Morin, M.~Olivieri, \emph{The ground state energy of a two-dimensional Bose gas}, arXiv:2206.11100.
+\bibitem{Pilati} S.~Pilati, J.~Boronat, J.~Casulleras, S.~Giorgini, \emph{Quantum Monte Carlo simulation of a two-dimensional Bose gas}, arXiv:cond-mat/0411049.
+\bibitem{Albeverio} S.~Albeverio, F.~Gesztesy, R.~H{\o}egh-Krohn, H.~Holden, \emph{Solvable Models in Quantum Mechanics}, 2nd ed.\ (AMS Chelsea, 2005).
+\bibitem{HammerSon} H.-W.~Hammer, D.~T.~Son, Phys.\ Rev.\ Lett.\ \textbf{93}, 250408 (2004), arXiv:cond-mat/0405206.
+\end{thebibliography}
+
+\end{document}

@@ -22,6 +22,7 @@ Ground state (T = 0) of the 2D Bose gas with contact repulsion on an infinite cy
 | `07_reference_values.md` | every numerical target in one place |
 | `08_mpskit_and_diagnostics.md` | MPSKit practicalities, extrapolation, cheap diagnostics |
 | `09_open_points.md` | pending decisions, inconsistencies, deferred and discarded ideas |
+| `10_benchmark_models.md` | benchmarks with a fixed Hamiltonian: contact at fixed (M, c), Gaussian potential |
 
 ## Working principles
 - No brick is used before it passes a test against an exact reference. No test depends on an expensive 2D run.
